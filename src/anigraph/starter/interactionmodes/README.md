@@ -1,0 +1,14 @@
+# Interaction Modes
+
+Pre-built interaction mode classes for scene controllers. The base `ASceneInteractionMode` lives in [../../scene/interactionmodes/](../../scene/interactionmodes/README.md) so Two.js scenes can use it too; this module's `index.ts` also re-exports it.
+
+`ADebugInteractionMode` hosts one `FlyController3D` and one `OrbitController3D` from [./cameracontrollers/](./cameracontrollers/README.md) and forwards each raw event to whichever of them handles it. `APanZoomInteractionMode2D` is its 2D counterpart, hosting one `PanZoomController2D`; it is `ASceneController2D`'s default interaction mode (see [../Scene2D/](../Scene2D/README.md)) instead of `ADebugInteractionMode`, whose fly/orbit moves the wrapped `ACamera`'s 3D pose, which a 2D camera (`ACameraModel2D`) doesn't render from.
+
+## Contents:
+- [./__tests__/](./__tests__/README.md): Jest specs for the interaction modes (following a replaced camera model).
+- [./cameracontrollers/](./cameracontrollers/README.md): The `ACameraController` interface and its implementations (fly, orbit, 2D pan/zoom).
+- [./ADebugInteractionMode.ts](./ADebugInteractionMode.ts): "Fly plus orbit" debug camera interaction mode -- WASD/RF movement and mouse-wheel dolly (`FlyController3D`) plus left-drag orbital rotation (`OrbitController3D`; other buttons don't orbit, since mode drags are left-only by default). Exposes `cameraMovementSpeed`/`cameraOrbitSpeed`/`cameraOrbitCenter` as pass-through properties onto the two controllers. Constructor `(owner?, name?, callbacks?, options?)`; `options` are `ASceneInteractionModeOptions`.
+- [./APanZoomInteractionMode2D.ts](./APanZoomInteractionMode2D.ts): Left- or middle-drag to pan (`onMiddleDrag*` forwards to the same controller), wheel-to-zoom interaction mode for a 2D scene's camera. Constructor `(owner?, name?, callbacks?, options?)`. Hosts one `PanZoomController2D`; exposes `zoomSpeed`/`minZoom` as pass-through properties onto it. `ASceneController2D`'s default.
+- [./AScenePointerLockInteractionMode.ts](./AScenePointerLockInteractionMode.ts): Interaction mode variant that uses the browser Pointer Lock API for first-person style navigation where the cursor is captured by the canvas.
+- [./ControlPanelInteractionModeWiring.ts](./ControlPanelInteractionModeWiring.ts): Shared free functions connecting the starter controllers (Three.js and Two.js, which can't share this logic via `super` calls) to the control panel's "InteractionMode" dropdown. The dropdown itself now lives in the app state (`AppState.updateInteractionModeControl`/`wireInteractionModeControl`): one dropdown for the whole app, listing the union of every window's selectable mode names; these functions forward to it. Only scenes on the starter controllers get a dropdown, as before.
+- [./index.ts](./index.ts): Barrel export for the interactionmodes module (including the `ASceneInteractionMode` re-export).

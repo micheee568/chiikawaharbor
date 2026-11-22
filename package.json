@@ -1,0 +1,88 @@
+{
+  "name": "anigraphx-react",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@craco/craco": "^7.1.0",
+    "@fontsource/anonymous-pro": "^4.5.7",
+    "@testing-library/dom": "^10",
+    "@testing-library/react": "^16",
+    "@types/two.js": "^0.7.9",
+    "async-mutex": "^0.3.2",
+    "cdt2d": "^1.0.0",
+    "chance": "^1.1.8",
+    "dequal": "^2.0.3",
+    "fflate": "^0.8.3",
+    "howler": "^2.2.4",
+    "leva": "0.10.1",
+    "object-hash": "^3.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-scripts": "^5.0.1",
+    "styled-components": "^6.6.0",
+    "three": "^0.142.0",
+    "tinycolor2": "^1.4.2",
+    "two.js": "^0.8.23",
+    "typescript": "^4.7.2",
+    "valtio": "^1.6.1"
+  },
+  "scripts": {
+    "start": "craco start",
+    "start-examplegallery": "cross-env REACT_APP_ANIGRAPH_ENTRY=examplegallery craco start",
+    "clean": "node -e \"require('fs').rmSync('node_modules/.cache',{recursive:true,force:true});console.log('Cleared node_modules/.cache. Now restart the dev server.')\"",
+    "build": "craco build",
+    "build-examplegallery": "cross-env REACT_APP_ANIGRAPH_ENTRY=examplegallery BUILD_PATH=build-examplegallery craco build",
+    "test": "craco test",
+    "testall": "craco test --watchAll",
+    "eject": "craco eject",
+    "testreport": "craco test --ci --testResultsProcessor=jest-junit",
+    "submission": "node tools/make-submission.mjs"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@types/bootstrap": "^5.1.2",
+    "@types/chance": "^1.1.3",
+    "@types/howler": "^2.2.12",
+    "@types/jest": "^26.0.15",
+    "@types/node": "^17.0.38",
+    "@types/object-hash": "^2.2.1",
+    "@types/react": "^18",
+    "@types/react-dom": "^18.3.0",
+    "@types/three": "^0.141.0",
+    "@types/tinycolor2": "^1.4.3",
+    "@types/uuid": "^8.3.1",
+    "bootstrap": "^5.3.9",
+    "craco-alias": "^3.0.1",
+    "cross-env": "^7.0.3",
+    "jest-junit": "^12.2.0"
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!@codemirror)/"
+    ],
+    "moduleNameMapper": {
+      "^@radix-ui/primitive/is-development$": "<rootDir>/node_modules/@radix-ui/primitive/dist/internal/is-development.true.js"
+    },
+    "coveragePathIgnorePatterns": [
+      "/node_modules/"
+    ]
+  },
+  "homepage": "."
+}

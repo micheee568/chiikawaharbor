@@ -1,0 +1,12 @@
+# __tests__
+
+Jest specs for the [app state](../README.md).
+
+## Contents:
+- [./bindStateValueToProperty.test.ts](./bindStateValueToProperty.test.ts): Tests `AAppState.bindStateValueToProperty`: a control value is assigned to the target property, then the optional `signal` runs, and `transform` maps the value first.
+- [./CreateAppState.test.ts](./CreateAppState.test.ts): Checks that calling `CreateAppState` a second time returns the existing app state (with one warning) instead of throwing.
+- [./AppStateInit.test.ts](./AppStateInit.test.ts): Checks that `AppState.init()` runs once, even though both `SetAppState` and `confirmInitialized` ask for it.
+- [./FrameLoop.test.ts](./FrameLoop.test.ts): The frame loop runs every model update before any render, steps a model once per frame even with two windows, passes each model its own clock time, waits for a ready window, stops when the last window stops rendering, survives callback errors, and warns once when `model.timeUpdate` is called outside the loop.
+- [./InteractionModesAndKeys.test.ts](./InteractionModesAndKeys.test.ts): Global interaction modes (a name only one window defines activates the default mode in the others; the dropdown lists the union of selectable names without the default; late-defining windows join the active mode; `setCurrentInteractionMode` goes through the app state) and the keyboard dispatcher (key-down to the active window only, key-up to every window that saw the key-down, `receivesGlobalKeys`, `preventDefault` forwarding, and the default mode receiving keys).
+- [./RenderWindows.test.ts](./RenderWindows.test.ts): Checks that `addRenderWindow` picks the backend from the controller's `contextType`, that controllers are named after their window before the window attaches, that the main window's name matches `ASceneController.MAIN_WINDOW_NAME`, and that `setRenderWindowLayout` merges layouts and notifies its listeners only on real changes.
+- [./ControlPanelValues.test.ts](./ControlPanelValues.test.ts): Checks that `setControlPanelStateValue`/`updateControlPanelValue` push a `Color` into the panel store as `RGBuintAfloat`, that `addControlPanelListener` callbacks receive the app state, and that `setSelectionControlOptionsAndValue` updates state right away but waits for the panel to list the new option before pushing it (ignoring stale panel values meanwhile, and giving up with a warning after `maxFrames`).

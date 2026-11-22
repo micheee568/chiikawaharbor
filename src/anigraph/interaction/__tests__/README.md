@@ -1,0 +1,14 @@
+# __tests__
+
+Jest specs for the [interaction](../README.md) module.
+
+`AInteraction.test.ts` covers `AInteractionEvent.ndcCursorForViewport`: the full-canvas viewport is the identity on `ndcCursor`; a cursor re-normalizes correctly into a sub-viewport's own `[-1, 1]` range; a cursor outside a viewport returns `null`; viewport edges are inclusive; and a degenerate (zero-width or zero-height) viewport never contains the cursor. Uses `AMockInteractionEvent` (constructed with a fake DOM event, since this test environment's jsdom has no global `PointerEvent`) so the underlying `ndcCursor` value is exactly whatever `cursorPosition` the test passes in.
+
+## Contents:
+- [./AInteraction.test.ts](./AInteraction.test.ts): Tests `AInteractionEvent.ndcCursorForViewport`'s pass-local NDC re-normalization.
+- [./ADragInteraction.test.ts](./ADragInteraction.test.ts): Checks that a drag created with some callbacks missing survives a start/move/end sequence, and that the start cursor is still recorded.
+- [./ADragInteractionLifecycle.test.ts](./ADragInteractionLifecycle.test.ts): Drives a drag with DOM events on a jsdom element (as `MouseEvent`s, since jsdom has no `PointerEvent`, with stubbed pointer capture). Covers the movement fields, `exceededClickSlop`, `dragButton`, pointer capture and release, ending on cancel / lost capture / the owning button's release, ignoring other pointers, recovering from a missed release, and deactivating or changing callbacks mid-drag.
+- [./ADragInteractionRouting.test.ts](./ADragInteractionRouting.test.ts): `dragRouter`: routes replace the set callbacks, the click fires after the end only on a real release and within the slop (or with `clickAfterDrag`), a null route ignores the press, a click-only route still tracks it, the route is kept for the whole press, `routedButton` vs `dragButton`; and the deprecated `AStaticClickInteraction` wrapper.
+- [./AInteractionMode.test.ts](./AInteractionMode.test.ts): Checks that `AInteractionMode.addInteraction` rejects an already-owned interaction without registering it or switching it on/off, and that `SetInteractionCallbacks` copies (and optionally binds) every listed callback, finds inherited methods, and records only externally supplied callbacks.
+- [./ADOMInteractionEvent.test.ts](./ADOMInteractionEvent.test.ts): Checks that `ADOMInteractionEvent`'s position getters give coordinates when the event target is an `<svg>` element, and that the `button`/`buttons`/`isXButton`/`metaKey`/`pointerType` getters and `MouseButtonBit` read DOM events correctly.
+- [./AKeyboardInteraction.test.ts](./AKeyboardInteraction.test.ts): Key callbacks fire only while active and `keysDownState` tracks held keys; replacing a key-down or key-up callback on an active interaction keeps keys flowing to the new callback (and never the old one).
