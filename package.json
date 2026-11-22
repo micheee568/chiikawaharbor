@@ -12,6 +12,7 @@
     "cdt2d": "^1.0.0",
     "chance": "^1.1.8",
     "dequal": "^2.0.3",
+    "fast-simplex-noise": "^4.0.0",
     "fflate": "^0.8.3",
     "howler": "^2.2.4",
     "leva": "0.10.1",
