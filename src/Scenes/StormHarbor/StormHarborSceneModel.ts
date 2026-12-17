@@ -6,6 +6,7 @@ import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {RainModel} from "./weather/RainModel";
+import {SprayModel} from "./weather/SprayModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -21,6 +22,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     water!: WaterModel;
 
     rain!: RainModel;
+
+    spray!: SprayModel;
 
     lastWeatherTime?: number;
 
@@ -60,6 +63,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         await super.PreloadAssets();
         await HarborObjectShaderModel.Load();
         await RainModel.LoadShaderModel();
+        await SprayModel.LoadShaderModel();
         await AssetManager.loadTexture("./images/gradientParticle.png", "rainDrop");
     }
 
@@ -101,6 +105,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initWeather() {
         this.rain = RainModel.Create(AssetManager.getTexture("rainDrop"));
         this.addNode(this.rain);
+        this.spray = SprayModel.Create(AssetManager.getTexture("rainDrop"));
+        this.addNode(this.spray);
     }
 
     initGameplay() {
@@ -129,6 +135,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.rain.cameraPosition = this.camera.position;
         this.rain.step(dt, this.waves, t, this.stormLevel);
         this.rain.timeUpdate(t);
+        this.spray.cameraRight = this.camera.right;
+        this.spray.cameraUp = this.camera.up;
+        this.spray.step(dt);
+        this.spray.timeUpdate(t);
     }
 
     updateGameplay(t: number) {
