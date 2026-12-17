@@ -1,10 +1,46 @@
-import {AppState, NodeTransform3D, V3} from "../../anigraph";
+import {AppState, APointLightModel3D, AShaderMaterial, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
+import {CAMERA_FAR, CAMERA_NEAR, SharedControls} from "./StormHarborConstants";
 
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
+    stormLevel: number = 0;
+
+    //stuff thats partially under the water
+    clippedMaterials: AShaderMaterial[] = [];
+
+    moonLight!: APointLightModel3D;
+
+    registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
+        this.clippedMaterials.push(material);
+        return material;
+    }
+
+    setClipBelowWater(on: boolean) {
+        for (const material of this.clippedMaterials) {
+            material.setUniform("clipBelowWater", on);
+        }
+    }
+
     initAppState(appState: AppState): void {
+        appState.addSliderIfMissing(SharedControls.StormLevel, 0, 0, 1, 0.01);
+        this.initWaterControls(appState);
+        this.initBoatControls(appState);
+        this.initWeatherControls(appState);
+        this.initGameplayControls(appState);
+    }
+
+    initWaterControls(appState: AppState) {
+    }
+
+    initBoatControls(appState: AppState) {
+    }
+
+    initWeatherControls(appState: AppState) {
+    }
+
+    initGameplayControls(appState: AppState) {
     }
 
     async PreloadAssets(): Promise<void> {
@@ -12,14 +48,48 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initCamera(): void {
-        this.initPerspectiveCameraFOV(Math.PI / 3, 1.0);
+        this.initPerspectiveCameraFOV(Math.PI / 3, 1.0, CAMERA_NEAR, CAMERA_FAR);
         this.camera.setPose(NodeTransform3D.LookAt(V3(0, -20, 6), V3(0, 0, 1), V3(0, 0, 1)));
     }
 
     initScene(): void {
         this.addViewLight();
+        this.moonLight = this.addPointLight(new NodeTransform3D(V3(-30, 40, 60)), Color.FromString("#b8c8ff"), 1, 0, 0);
+        this.initWater();
+        this.initBoat();
+        this.initWeather();
+        this.initGameplay();
+    }
+
+    initWater() {
+    }
+
+    initBoat() {
+    }
+
+    initWeather() {
+    }
+
+    initGameplay() {
     }
 
     timeUpdate(t: number): void {
+        this.stormLevel = GetAppState().getState(SharedControls.StormLevel) ?? 0;
+        this.updateWater(t);
+        this.updateBoat(t);
+        this.updateWeather(t);
+        this.updateGameplay(t);
+    }
+
+    updateWater(t: number) {
+    }
+
+    updateBoat(t: number) {
+    }
+
+    updateWeather(t: number) {
+    }
+
+    updateGameplay(t: number) {
     }
 }
