@@ -5,6 +5,7 @@ import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
+import {WaterShaderModel} from "./water/WaterShaderModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -53,6 +54,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     async PreloadAssets(): Promise<void> {
         await super.PreloadAssets();
         await HarborObjectShaderModel.Load();
+        await WaterShaderModel.Load();
     }
 
     initCamera(): void {
@@ -81,9 +83,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWater() {
-        this.waves = new WaveSet();
-        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#1b3a5c"));
-        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, material);
+        this.waves = WaveSet.Default();
+        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
     }
 
