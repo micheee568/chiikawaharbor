@@ -1,6 +1,7 @@
-import {Quaternion} from "../../anigraph";
+import {ATriangleMeshView, Quaternion} from "../../anigraph";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneController3D";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
+import {PropModel} from "./objects/PropModel";
 
 const STORM_SKYBOX_URLS = ["rt", "lf", "up", "dn", "ft", "bk"].map(
     face => `./images/cube/clouds/graycloud_${face}.jpg`);
@@ -13,6 +14,7 @@ export class StormHarborSceneController extends ASceneController3D {
 
     initModelViewSpecs(): void {
         super.initModelViewSpecs();
+        this.addModelViewSpec(PropModel, ATriangleMeshView);
     }
 
     async initScene(): Promise<void> {

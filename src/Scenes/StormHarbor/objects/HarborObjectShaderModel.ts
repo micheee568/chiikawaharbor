@@ -1,0 +1,31 @@
+import {AShaderMaterial, ATexture, Color} from "../../../anigraph";
+import {ABlinnPhongShaderModel} from "../../../anigraph/rendering/shadermodels";
+import {WATER_LEVEL} from "../StormHarborConstants";
+
+//shader for every lit obj in harbor
+
+export class HarborObjectShaderModel extends ABlinnPhongShaderModel {
+    static Instance: HarborObjectShaderModel;
+
+    static async Load() {
+        if (!HarborObjectShaderModel.Instance) {
+            HarborObjectShaderModel.Instance = await HarborObjectShaderModel.CreateModel("harborobject") as HarborObjectShaderModel;
+        }
+    }
+
+  
+    CreateMaterial(texture?: ATexture, tint: Color = Color.White(), emissive: Color = Color.FromRGBA(0, 0, 0, 0)): AShaderMaterial {
+        const mat = super.CreateMaterial();
+        mat.setUniform("ambient", 0.15);
+        mat.setUniform("diffuse", 0.8);
+        mat.setUniform("specular", 0.3);
+        mat.setUniform("specularExp", 30);
+        mat.setUniform("vertexColorAmount", 0);
+        mat.setTexture("diffuse", texture);
+        mat.setUniformColor("tint", tint);
+        mat.setUniformColor("emissive", emissive);
+        mat.setUniform("clipBelowWater", false);
+        mat.setUniform("waterLevel", WATER_LEVEL);
+        return mat;
+    }
+}

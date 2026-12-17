@@ -1,7 +1,8 @@
 import {AppState, APointLightModel3D, AShaderMaterial, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
 import {CAMERA_FAR, CAMERA_NEAR, SharedControls} from "./StormHarborConstants";
-
+import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
+import {PropModel} from "./objects/PropModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -45,6 +46,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     async PreloadAssets(): Promise<void> {
         await super.PreloadAssets();
+        await HarborObjectShaderModel.Load();
     }
 
     initCamera(): void {
@@ -55,10 +57,21 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initScene(): void {
         this.addViewLight();
         this.moonLight = this.addPointLight(new NodeTransform3D(V3(-30, 40, 60)), Color.FromString("#b8c8ff"), 1, 0, 0);
+        this.initPlaceholderProps();
         this.initWater();
         this.initBoat();
         this.initWeather();
         this.initGameplay();
+    }
+
+    //4 pillars in harbor lol
+    initPlaceholderProps() {
+        const half = 0.4;
+        for (const [x, y] of [[-8, 10], [8, 10], [-8, 20], [8, 20]]) {
+            const material = this.registerObjectMaterial(
+                HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#8a6f50")));
+            this.addNode(PropModel.CreateBox(V3(x - half, y - half, -3), V3(x + half, y + half, 5), material));
+        }
     }
 
     initWater() {
