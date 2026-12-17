@@ -1,4 +1,4 @@
-import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
+import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
 import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
@@ -107,6 +107,12 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.addNode(this.rain);
         this.spray = SprayModel.Create(AssetManager.getTexture("rainDrop"));
         this.addNode(this.spray);
+        this.rain.onHitWater = (position) => {
+            // only a few hits splash, so the spray pool is not used up by rain alone
+            if (this.spray.random.rand() < 0.1) {
+                this.spray.emit(position, V3(0, 0, 0), Math.PI / 4, 2, 0.35, 0.05, 1.8);
+            }
+        };
     }
 
     initGameplay() {
@@ -137,8 +143,26 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.rain.timeUpdate(t);
         this.spray.cameraRight = this.camera.right;
         this.spray.cameraUp = this.camera.up;
-        this.spray.step(dt);
+        this.emitBowSpray();
+        this.spray.step(dt, this.waves, t);
         this.spray.timeUpdate(t);
+    }
+
+    emitBowSpray() {
+        // todo: update when boat done
+        const boat = (this as any).boat;
+        if (typeof boat?.bowWorldPosition !== "function" || Math.abs(boat.speed) <= 2) {
+            return;
+        }
+        const speed = Math.abs(boat.speed);
+        const forward: Vec3 = boat.forwardDirection();
+        const port = V3(-forward.y, forward.x, 0);
+        const count = Math.round(speed * (0.5 + this.stormLevel));
+        const bow: Vec3 = boat.bowWorldPosition();
+        for (const side of [1, -1]) {
+            const base = port.times(side * (1 + 0.2 * speed)).plus(V3(0, 0, 1.5 + 0.15 * speed));
+            this.spray.emit(bow, base, Math.PI / 6, count, 0.8, 0.12, 1.5);
+        }
     }
 
     updateGameplay(t: number) {
