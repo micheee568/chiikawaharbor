@@ -1,6 +1,6 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls} from "./StormHarborConstants";
+import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
@@ -22,6 +22,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     water!: WaterModel;
 
     rain!: RainModel;
+
+    lastWeatherTime?: number;
 
     registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
         this.clippedMaterials.push(material);
@@ -49,6 +51,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWeatherControls(appState: AppState) {
+        appState.addSliderIfMissing(WeatherControls.RainAmount, 1, 0, 1, 0.01);
     }
 
     initGameplayControls(appState: AppState) {
@@ -99,13 +102,6 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initWeather() {
         this.rain = RainModel.Create(AssetManager.getTexture("rainDrop"));
         this.addNode(this.rain);
-        for (let i = 0; i < 200; i++) {
-            const p = this.rain.particles[i];
-            p.position = V3(-3 + 6 * Math.random(), -3 + 6 * Math.random(), 1 + 4 * Math.random());
-            p.size = 0.15;
-            p.color = Color.FromRGBA(0.8, 0.85, 0.95, 0.8);
-            p.visible = true;
-        }
     }
 
     initGameplay() {
@@ -129,6 +125,12 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateWeather(t: number) {
+        // clamped so a paused tab does not make drops jump through the water in one step
+        const dt = Math.min(t - (this.lastWeatherTime ?? t), 0.1);
+        this.lastWeatherTime = t;
+        this.rain.rainAmount = GetAppState().getState(WeatherControls.RainAmount) ?? 1;
+        this.rain.cameraPosition = this.camera.position;
+        this.rain.step(dt, this.waves, t, this.stormLevel);
         this.rain.timeUpdate(t);
     }
 
