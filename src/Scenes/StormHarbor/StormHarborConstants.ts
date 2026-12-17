@@ -8,5 +8,5 @@ export const WIND_DIRECTION = V3(0.8, -0.6, 0);
 export const SharedControls = {StormLevel: "StormLevel"};
 export const WaterControls = {};
 export const BoatControls = {};
-export const WeatherControls = {};
+export const WeatherControls = {RainAmount: "RainAmount"};
 export const GameplayControls = {};
