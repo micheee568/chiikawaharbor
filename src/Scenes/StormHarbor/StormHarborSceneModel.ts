@@ -1,8 +1,10 @@
 import {AppState, APointLightModel3D, AShaderMaterial, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, CAMERA_NEAR, SharedControls} from "./StormHarborConstants";
+import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
+import {WaveSet} from "./waves/WaveSet";
+import {WaterModel} from "./water/WaterModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -12,6 +14,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
     clippedMaterials: AShaderMaterial[] = [];
 
     moonLight!: APointLightModel3D;
+
+    waves!: WaveSet;
+
+    water!: WaterModel;
 
     registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
         this.clippedMaterials.push(material);
@@ -75,6 +81,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWater() {
+        this.waves = new WaveSet();
+        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#1b3a5c"));
+        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, material);
+        this.addNode(this.water);
     }
 
     initBoat() {
@@ -95,6 +105,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateWater(t: number) {
+        this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
     }
 
     updateBoat(t: number) {
