@@ -107,6 +107,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     updateWater(t: number) {
         this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
+        this.waves.applyToMaterial(this.water.material);
+        WaterShaderModel.Instance.setTime(this.water.material, t);
     }
 
     updateBoat(t: number) {
