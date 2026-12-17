@@ -1,4 +1,7 @@
-import {V3} from "../../anigraph";
+import {Quaternion, V3} from "../../anigraph";
+
+//turns y-up skybox img to z-up world
+export const SKYBOX_ROTATION = Quaternion.RotationX(Math.PI / 2);
 
 export const WATER_LEVEL = 0; //height of mean water surface
 export const HARBOR_HALF_SIZE = 60; 

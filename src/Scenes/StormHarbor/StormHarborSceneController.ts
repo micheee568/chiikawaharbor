@@ -1,4 +1,5 @@
-import {ATriangleMeshView, Quaternion} from "../../anigraph";
+import {ATriangleMeshView} from "../../anigraph";
+import {SKYBOX_ROTATION} from "./StormHarborConstants";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneController3D";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {PropModel} from "./objects/PropModel";
@@ -21,7 +22,7 @@ export class StormHarborSceneController extends ASceneController3D {
 
     async initScene(): Promise<void> {
         await super.initScene();
-        this.initSkyBoxCubeMap(STORM_SKYBOX_URLS, Quaternion.RotationX(Math.PI / 2));
+        this.initSkyBoxCubeMap(STORM_SKYBOX_URLS, SKYBOX_ROTATION);
     }
 
 
