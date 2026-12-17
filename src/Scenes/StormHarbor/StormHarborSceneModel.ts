@@ -81,7 +81,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWater() {
-        this.waves = new WaveSet();
+        this.waves = WaveSet.Default();
         const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#1b3a5c"));
         this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, material);
         this.addNode(this.water);
