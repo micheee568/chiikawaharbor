@@ -1,10 +1,11 @@
-import {ALabel, Color, Mat4, NodeTransform3D, Quaternion} from "../../../anigraph";
+import {ALabel, Color, Mat4} from "../../../anigraph";
 import {AInstancedParticleSystemGraphic3D, AInstancedParticleSystemView3D} from "../../../anigraph/effects";
 import {RainModel, RainParticle} from "./RainModel";
+import {axialBillboard} from "./Billboard";
 
 @ALabel("RainView")
 export class RainView extends AInstancedParticleSystemView3D<RainParticle> {
-    static UPRIGHT = Quaternion.RotationX(Math.PI / 2);
+    static STREAK_WIDTH = 0.03;
 
     get model(): RainModel {
         return this._model as RainModel;
@@ -32,6 +33,6 @@ export class RainView extends AInstancedParticleSystemView3D<RainParticle> {
 
     _getTransformForParticleIndex(i: number): Mat4 {
         const p = this.model.particles[i];
-        return new NodeTransform3D(p.position, RainView.UPRIGHT, p.size).getMat4();
+        return axialBillboard(p.position, p.velocity, p.length, RainView.STREAK_WIDTH, this.model.cameraPosition);
     }
 }

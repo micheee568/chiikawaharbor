@@ -54,7 +54,7 @@ export class RainModel extends AInstancedParticleSystemModel3D<RainParticle> {
         p.velocity = V3(0, 0, -this.fallSpeed).plus(WIND_DIRECTION.times(this.windSpeed))
             .times(0.9 + 0.2 * rng.rand());
         p.color = Color.FromRGBA(0.7, 0.75, 0.85, 0.5);
-        p.size = 0.1;
+        p.length = p.velocity.L2() * 0.04;
         p.visible = true;
     }
 
