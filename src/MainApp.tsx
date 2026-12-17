@@ -10,7 +10,8 @@ import {createSceneApp} from "./SceneApp";
  * The example scenes are in src/Scenes/FinalProjectExampleScenes (see its README.md). Start your own project by copying
  * `Starter` into a folder of your own under src/Scenes, then add an import line for it here.
  */
-import AppClasses from "./Scenes/FinalProjectExampleScenes/Starter"; // the blank project to copy: one spinning cube
+import AppClasses from "./Scenes/StormHarbor"; // chiikawa final project!
+// import AppClasses from "./Scenes/FinalProjectExampleScenes/Starter"; // the blank project to copy: one spinning cube
 // import AppClasses from "./Scenes/FinalProjectExampleScenes/NodesAndModels"; // custom nodes, hierarchy, loaded models
 // import AppClasses from "./Scenes/FinalProjectExampleScenes/ShadersAndMaterials"; // shader models, uniforms, lights
 // import AppClasses from "./Scenes/FinalProjectExampleScenes/TerrainAndPlayer"; // height-map terrain, walking player
