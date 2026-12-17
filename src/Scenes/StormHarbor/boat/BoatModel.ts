@@ -1,7 +1,8 @@
-import {ASerializable, AShaderMaterial, V3, Vec3, VertexArray3D} from "../../../anigraph";
+import {ASerializable, AShaderMaterial, V3, Vec3} from "../../../anigraph";
 import {AMeshModel3D} from "../../../anigraph/scene";
 import {WATER_LEVEL} from "../StormHarborConstants";
 import {WaveSet} from "../waves/WaveSet";
+import {BoatGeometry} from "./BoatGeometry";
 
 @ASerializable("BoatModel")
 export class BoatModel extends AMeshModel3D {
@@ -24,8 +25,7 @@ export class BoatModel extends AMeshModel3D {
     lastT?: number;
 
     static CreateBoat(material: AShaderMaterial): BoatModel {
-        // plain box for now
-        const boat = new BoatModel(VertexArray3D.Box3D(V3(-2, -0.8, -0.4), V3(2, 0.8, 0.6)));
+        const boat = new BoatModel(BoatGeometry.Hull(4, 1.6, 0.4, 0.6));
         boat.setMaterial(material);
         return boat;
     }
