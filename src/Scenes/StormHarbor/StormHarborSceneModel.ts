@@ -1,4 +1,4 @@
-import {AppState, APointLightModel3D, AShaderMaterial, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
+import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
 import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
@@ -6,6 +6,7 @@ import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {WaterShaderModel} from "./water/WaterShaderModel";
+import {RainModel} from "./weather/RainModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -19,6 +20,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     waves!: WaveSet;
 
     water!: WaterModel;
+
+    rain!: RainModel;
 
     registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
         this.clippedMaterials.push(material);
@@ -55,6 +58,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
         await super.PreloadAssets();
         await HarborObjectShaderModel.Load();
         await WaterShaderModel.Load();
+        await RainModel.LoadShaderModel();
+        await AssetManager.loadTexture("./images/gradientParticle.png", "rainDrop");
     }
 
     initCamera(): void {
@@ -92,6 +97,15 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWeather() {
+        this.rain = RainModel.Create(AssetManager.getTexture("rainDrop"));
+        this.addNode(this.rain);
+        for (let i = 0; i < 200; i++) {
+            const p = this.rain.particles[i];
+            p.position = V3(-3 + 6 * Math.random(), -3 + 6 * Math.random(), 1 + 4 * Math.random());
+            p.size = 0.15;
+            p.color = Color.FromRGBA(0.8, 0.85, 0.95, 0.8);
+            p.visible = true;
+        }
     }
 
     initGameplay() {
@@ -115,6 +129,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateWeather(t: number) {
+        this.rain.timeUpdate(t);
     }
 
     updateGameplay(t: number) {
