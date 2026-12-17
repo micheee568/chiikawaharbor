@@ -4,6 +4,7 @@ import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneControlle
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
+import {WaveProbeModel} from "./water/WaveProbeModel";
 import {RainModel} from "./weather/RainModel";
 import {RainView} from "./weather/RainView";
 
@@ -20,6 +21,7 @@ export class StormHarborSceneController extends ASceneController3D {
         super.initModelViewSpecs();
         this.addModelViewSpec(PropModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
+        this.addModelViewSpec(WaveProbeModel, ATriangleMeshView);
         this.addModelViewSpec(RainModel, RainView);
     }
 

@@ -1,11 +1,12 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
+import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {WaterShaderModel} from "./water/WaterShaderModel";
+import {WaveProbeModel} from "./water/WaveProbeModel";
 import {RainModel} from "./weather/RainModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
@@ -20,6 +21,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     waves!: WaveSet;
 
     water!: WaterModel;
+
+    waveProbes: WaveProbeModel[] = [];
 
     rain!: RainModel;
 
@@ -45,6 +48,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWaterControls(appState: AppState) {
+        appState.addCheckboxControl(WaterControls.ShowWaveProbes, false);
     }
 
     initBoatControls(appState: AppState) {
@@ -94,6 +98,22 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.waves = WaveSet.Default();
         this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
+        this.initWaveProbes();
+    }
+
+    //5x5 grid of glowing balls, 4 apart, follow CPU wave height
+    initWaveProbes() {
+        const yellow = Color.FromString("#ffe000");
+        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, yellow, yellow);
+        for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+                const probe = WaveProbeModel.CreateProbe(material);
+                probe.prsa.position = V3(4 * i, 4 * j, WATER_LEVEL);
+                probe.visible = false;
+                this.waveProbes.push(probe);
+                this.addNode(probe);
+            }
+        }
     }
 
     initBoat() {
@@ -119,6 +139,18 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
         this.waves.applyToMaterial(this.water.material);
         WaterShaderModel.Instance.setTime(this.water.material, t);
+        this.updateWaveProbes(t);
+    }
+
+    updateWaveProbes(t: number) {
+        const show = !!GetAppState().getState(WaterControls.ShowWaveProbes);
+        for (const probe of this.waveProbes) {
+            probe.visible = show;
+            if (show) {
+                const p = probe.prsa.position;
+                probe.prsa.position = V3(p.x, p.y, this.waves.heightAt(p.x, p.y, t));
+            }
+        }
     }
 
     updateBoat(t: number) {
