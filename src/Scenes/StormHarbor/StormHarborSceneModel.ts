@@ -1,14 +1,11 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-//import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera} from "./StormHarborConstants";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {BoatModel} from "./boat/BoatModel";
-//import {WATER_LEVEL} from "./StormHarborConstants";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL} from "./StormHarborConstants";
+import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL, WeatherControls} from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
