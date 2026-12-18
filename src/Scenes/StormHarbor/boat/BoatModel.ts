@@ -1,6 +1,6 @@
-import {ASerializable, AShaderMaterial, Color, V3, Vec3, VertexArray3D} from "../../../anigraph";
+import {ASerializable, AShaderMaterial, Color, GetAppState, Quaternion, V3, Vec3, VertexArray3D} from "../../../anigraph";
 import {AMeshModel3D} from "../../../anigraph/scene";
-import {WATER_LEVEL} from "../StormHarborConstants";
+import {Boat, BoatControls, HARBOR_HALF_SIZE, WATER_LEVEL} from "../StormHarborConstants";
 import {HarborObjectShaderModel} from "../objects/HarborObjectShaderModel";
 import {WaveSet} from "../waves/WaveSet";
 import {BoatGeometry} from "./BoatGeometry";
@@ -9,6 +9,8 @@ import {BoatPartModel} from "./BoatPartModel";
 @ASerializable("BoatModel")
 export class BoatModel extends AMeshModel3D {
     // steering
+    x: number = 0;
+    y: number = 0;
     heading: number = 0;
     speed: number = 0;
     throttle: number = 0;
@@ -63,17 +65,59 @@ export class BoatModel extends AMeshModel3D {
         this.rudder = Math.max(-1, Math.min(1, rudder));
     }
 
-    stepSteering(dt: number, stormLevel: number) {}
+    update(t: number, waves: WaveSet, stormLevel: number) {
+        // first frame has no time step and long pauses are capped
+        const dt = this.lastT === undefined ? 0 : Math.min(0.05, Math.max(0, t - this.lastT));
+        this.lastT = t;
+        this.stepSteering(dt, stormLevel);
+        this.applyTransform();
+    }
+
+    stepSteering(dt: number, stormLevel: number) {
+        const appState = GetAppState();
+        const thrust: number = appState.getState(BoatControls.Thrust) ?? 6;
+        const turnRate: number = appState.getState(BoatControls.TurnRate) ?? 1.2;
+
+        // reverse is half as strong as forward
+        const drive = this.throttle >= 0 ? this.throttle : this.throttle * Boat.ReverseFactor;
+        const accel = drive * thrust - Boat.LinearDrag * this.speed - Boat.QuadDrag * this.speed * Math.abs(this.speed);
+        this.speed += accel * dt;
+
+        // no turning in place, turning needs speed
+        const authority = Math.max(-1, Math.min(1, this.speed / Boat.TurnSpeedRef));
+        this.heading += this.rudder * turnRate * authority * dt;
+
+        const forward = this.forwardDirection();
+        this.x += forward.x * this.speed * dt;
+        this.y += forward.y * this.speed * dt;
+
+        // soft wall around the harbor
+        const limit = HARBOR_HALF_SIZE - Boat.WallMargin;
+        if (Math.abs(this.x) > limit && this.speed * forward.x * Math.sign(this.x) > 0) {
+            this.speed *= 1 - forward.x * forward.x;
+        }
+        if (Math.abs(this.y) > limit && this.speed * forward.y * Math.sign(this.y) > 0) {
+            this.speed *= 1 - forward.y * forward.y;
+        }
+        this.x = Math.max(-limit, Math.min(limit, this.x));
+        this.y = Math.max(-limit, Math.min(limit, this.y));
+    }
 
     stepFloating(waves: WaveSet, t: number, dt: number) {}
 
-    applyTransform() {}
+    applyTransform() {
+        this.prsa.position = V3(this.x, this.y, this.height);
+        // rotations apply right to left
+        this.prsa.rotation = Quaternion.RotationZ(this.heading)
+            .times(Quaternion.RotationY(-this.pitch))
+            .times(Quaternion.RotationX(this.roll));
+    }
 
     bowWorldPosition(): Vec3 {
         return V3(0, 0, 0);
     }
 
     forwardDirection(): Vec3 {
-        return V3(1, 0, 0);
+        return V3(Math.cos(this.heading), Math.sin(this.heading), 0);
     }
 }

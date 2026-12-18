@@ -29,6 +29,7 @@ export class BoatMode extends ASceneInteractionMode {
 
     beforeDeactivate(...args: any[]): void {
         super.beforeDeactivate(...args);
+        this.stormModel.setBoatInput(0, 0);
         this.stormModel.chaseCameraActive = false;
     }
 

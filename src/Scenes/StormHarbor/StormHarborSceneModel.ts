@@ -48,6 +48,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initBoatControls(appState: AppState) {
+        appState.addSliderIfMissing(BoatControls.Thrust, 6, 0, 20, 0.1);
+        appState.addSliderIfMissing(BoatControls.TurnRate, 1.2, 0, 4, 0.05);
     }
 
     initWeatherControls(appState: AppState) {
@@ -125,8 +127,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateBoat(t: number) {
-        this.boat.timeUpdate(t);
-
+        this.boat.update(t, this.waves, this.stormLevel);
         if (this.chaseCameraActive){ this.placeChaseCamera(); }
     }
 
