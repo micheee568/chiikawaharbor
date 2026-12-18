@@ -1,15 +1,23 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
+//import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera} from "./StormHarborConstants";
 import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
+import {BoatModel} from "./boat/BoatModel";
+//import {WATER_LEVEL} from "./StormHarborConstants";
+import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL} from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
+    boat!: BoatModel;
+
     stormLevel: number = 0;
+    // BOATTT
+    chaseCameraActive: boolean = false;
 
     //stuff thats partially under the water
     clippedMaterials: AShaderMaterial[] = [];
@@ -47,6 +55,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initBoatControls(appState: AppState) {
+        appState.addSliderIfMissing(BoatControls.Thrust, 6, 0, 20, 0.1);
+        appState.addSliderIfMissing(BoatControls.TurnRate, 1.2, 0, 4, 0.05);
     }
 
     initWeatherControls(appState: AppState) {
@@ -96,6 +106,16 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initBoat() {
+        const boatMaterial = HarborObjectShaderModel.Instance.CreateMaterial(
+            undefined,
+            Color.FromString("#8a6f50")
+        );
+
+        this.boat = BoatModel.CreateBoat(boatMaterial);
+        this.boat.transform.setPosition(V3(0, 0, WATER_LEVEL));
+        this.addNode(this.boat);
+
+        for (const partMaterial of this.boat.materials()){ this.registerObjectMaterial(partMaterial); }
     }
 
     initWeather() {
@@ -119,6 +139,24 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateBoat(t: number) {
+        this.boat.update(t, this.waves, this.stormLevel);
+        if (this.chaseCameraActive){ this.placeChaseCamera(); }
+    }
+
+    placeChaseCamera() {
+        const position = this.boat.transform.getPosition();
+        const heading = this.boat.heading;
+
+        // straight behind the boat, then up
+        const behind = V3(-Math.cos(heading), -Math.sin(heading), 0)
+            .times(BoatCamera.Distance);
+
+        const eye = position.plus(behind).plus(V3(0, 0, BoatCamera.Height));
+        const target = position.plus(V3(0, 0, BoatCamera.LookHeight));
+
+        this.cameraModel.setTransform(
+            NodeTransform3D.LookAt(eye, target, V3(0, 0, 1))
+        );
     }
 
     updateWeather(t: number) {
@@ -133,4 +171,6 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     updateGameplay(t: number) {
     }
+
+    setBoatInput(throttle: number, rudder: number){ this.boat.setInput(throttle, rudder); }
 }
