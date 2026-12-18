@@ -1,6 +1,14 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, CAMERA_NEAR, FOG_DEBUG_VIEWS, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
+import {
+    CAMERA_FAR,
+    CAMERA_NEAR,
+    FOG_DEBUG_VIEWS,
+    HARBOR_HALF_SIZE,
+    SharedControls,
+    WATER_LEVEL,
+    WeatherControls
+} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
@@ -26,6 +34,12 @@ export class StormHarborSceneModel extends ASceneModel3D {
     spray!: SprayModel;
 
     lastWeatherTime?: number;
+
+    // follows stormLevel smoothly, so the fog thickens gradually
+    weatherStorm: number = 0;
+
+    // read by the controller's fog pass every frame
+    fogSettings = {color: V3(0.45, 0.52, 0.6), density: 0.004, heightFalloff: 8, waterLevel: WATER_LEVEL};
 
     registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
         this.clippedMaterials.push(material);
@@ -55,6 +69,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initWeatherControls(appState: AppState) {
         appState.addSliderIfMissing(WeatherControls.RainAmount, 1, 0, 1, 0.01);
         appState.setSelectionControl(WeatherControls.FogDebugView, FOG_DEBUG_VIEWS[0], FOG_DEBUG_VIEWS);
+        appState.addCheckboxControl(WeatherControls.FogOn, true);
+        appState.addSliderIfMissing(WeatherControls.FogDensityScale, 1, 0, 3, 0.01);
     }
 
     initGameplayControls(appState: AppState) {
@@ -144,9 +160,22 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.rain.timeUpdate(t);
         this.spray.cameraRight = this.camera.right;
         this.spray.cameraUp = this.camera.up;
+        this.updateFog(dt);
         this.emitBowSpray();
         this.spray.step(dt, this.waves, t);
         this.spray.timeUpdate(t);
+    }
+
+    updateFog(dt: number) {
+        const tau = 2;
+        this.weatherStorm += (this.stormLevel - this.weatherStorm) * (1 - Math.exp(-dt / tau));
+        const w = this.weatherStorm;
+        const appState = GetAppState();
+        const on = appState.getState(WeatherControls.FogOn) ?? true;
+        const scale = appState.getState(WeatherControls.FogDensityScale) ?? 1;
+        this.fogSettings.density = on ? (0.004 + (0.05 - 0.004) * w) * scale : 0;
+        const calm = V3(0.45, 0.52, 0.6), storm = V3(0.2, 0.22, 0.25);
+        this.fogSettings.color = calm.plus(storm.minus(calm).times(w));
     }
 
     emitBowSpray() {

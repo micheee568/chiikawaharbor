@@ -67,6 +67,11 @@ export class StormHarborSceneController extends ASceneController3D {
         FogMaterial.setCameraUniforms(this.fogMaterial, this.model.camera);
         const view = FOG_DEBUG_VIEWS.indexOf(GetAppState().getState(WeatherControls.FogDebugView));
         this.fogMaterial.setUniform("fogDebugView", Math.max(view, 0), "int");
+        const fog = this.model.fogSettings;
+        this.fogMaterial.setUniform("fogColor", fog.color);
+        this.fogMaterial.setUniform("fogDensity", fog.density);
+        this.fogMaterial.setUniform("fogHeightFalloff", fog.heightFalloff);
+        this.fogMaterial.setUniform("waterLevel", fog.waterLevel);
     }
 
     async initHUDPass(): Promise<void> {
