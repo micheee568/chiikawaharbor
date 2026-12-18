@@ -10,3 +10,4 @@ export const WaterControls = {};
 export const BoatControls = {};
 export const WeatherControls = {};
 export const GameplayControls = {};
+export const BoatCamera = {Distance: 9, Height: 3.5, LookHeight: 1};

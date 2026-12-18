@@ -58,7 +58,10 @@ export class BoatModel extends AMeshModel3D {
         return this.partMaterials;
     }
 
-    setInput(throttle: number, rudder: number) {}
+    setInput(throttle: number, rudder: number) {
+        this.throttle = Math.max(-1, Math.min(1, throttle));
+        this.rudder = Math.max(-1, Math.min(1, rudder));
+    }
 
     stepSteering(dt: number, stormLevel: number) {}
 
