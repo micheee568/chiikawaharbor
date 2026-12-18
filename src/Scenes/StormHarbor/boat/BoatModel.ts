@@ -1,6 +1,6 @@
 import {ASerializable, AShaderMaterial, Color, GetAppState, Quaternion, V2, V3, Vec3, VertexArray3D} from "../../../anigraph";
 import {AMeshModel3D} from "../../../anigraph/scene";
-import {Boat, BoatControls, HARBOR_HALF_SIZE, WATER_LEVEL} from "../StormHarborConstants";
+import {Boat, BoatControls, HARBOR_HALF_SIZE, WATER_LEVEL, WIND_DIRECTION} from "../StormHarborConstants";
 import {HarborObjectShaderModel} from "../objects/HarborObjectShaderModel";
 import {WaveSet} from "../waves/WaveSet";
 import {BoatGeometry} from "./BoatGeometry";
@@ -68,11 +68,11 @@ export class BoatModel extends AMeshModel3D {
     }
 
     update(t: number, waves: WaveSet, stormLevel: number) {
-        // first frame has no time step and long pauses are capped
+        // first frame has no time step and long pauses are capped.
         const dt = this.lastT === undefined ? 0 : Math.min(0.05, Math.max(0, t - this.lastT));
         this.lastT = t;
         this.stepSteering(dt, stormLevel);
-        this.stepFloating(waves, t, dt);
+        this.stepFloating(waves, t, dt, stormLevel);
         this.applyTransform();
     }
 
@@ -80,19 +80,25 @@ export class BoatModel extends AMeshModel3D {
         const appState = GetAppState();
         const thrust: number = appState.getState(BoatControls.Thrust) ?? 6;
         const turnRate: number = appState.getState(BoatControls.TurnRate) ?? 1.2;
+        const windStrength: number = appState.getState(BoatControls.WindStrength) ?? 1;
 
         // reverse is half as strong as forward
         const drive = this.throttle >= 0 ? this.throttle : this.throttle * Boat.ReverseFactor;
         const accel = drive * thrust - Boat.LinearDrag * this.speed - Boat.QuadDrag * this.speed * Math.abs(this.speed);
         this.speed += accel * dt;
 
-        // no turning in place, turning needs speed
+        // no turning in place; turning needs speed
         const authority = Math.max(-1, Math.min(1, this.speed / Boat.TurnSpeedRef));
         this.heading += this.rudder * turnRate * authority * dt;
 
         const forward = this.forwardDirection();
         this.x += forward.x * this.speed * dt;
         this.y += forward.y * this.speed * dt;
+
+        // wind drift increases with storm level and wind strength
+        const windAmount = stormLevel * windStrength * dt;
+        this.x += WIND_DIRECTION.x * windAmount;
+        this.y += WIND_DIRECTION.y * windAmount;
 
         // soft wall around the harbor
         const limit = HARBOR_HALF_SIZE - Boat.WallMargin;
@@ -106,19 +112,50 @@ export class BoatModel extends AMeshModel3D {
         this.y = Math.max(-limit, Math.min(limit, this.y));
     }
 
-    stepFloating(waves: WaveSet, t: number, dt: number) {
-        // where the water wants the hull to be
-        const target = sampleSurfacePose(waves, V2(this.x, this.y), this.heading, this.length, this.width, t);
+    stepFloating(waves: WaveSet, t: number, dt: number, stormLevel: number) {
+        // Where the water wants the hull to be.
+        const target = sampleSurfacePose(
+            waves,
+            V2(this.x, this.y),
+            this.heading,
+            this.length,
+            this.width,
+            t
+        );
 
-        const [height, heightVelocity] = DampedSpring.step(this.height, this.heightVelocity, target.height, 30, 6, dt);
+        // Reduce spring stiffness during storms so the boat lags behind the waves.
+        const stiffnessScale = 1 - 0.3 * stormLevel;
+
+        const [height, heightVelocity] = DampedSpring.step(
+            this.height,
+            this.heightVelocity,
+            target.height,
+            30 * stiffnessScale,
+            6,
+            dt
+        );
         this.height = height;
         this.heightVelocity = heightVelocity;
 
-        const [pitch, pitchVelocity] = DampedSpring.step(this.pitch, this.pitchVelocity, target.pitch, 20, 4, dt);
+        const [pitch, pitchVelocity] = DampedSpring.step(
+            this.pitch,
+            this.pitchVelocity,
+            target.pitch,
+            20 * stiffnessScale,
+            4,
+            dt
+        );
         this.pitch = Math.max(-0.5, Math.min(0.5, pitch));
         this.pitchVelocity = pitchVelocity;
 
-        const [roll, rollVelocity] = DampedSpring.step(this.roll, this.rollVelocity, target.roll, 20, 4, dt);
+        const [roll, rollVelocity] = DampedSpring.step(
+            this.roll,
+            this.rollVelocity,
+            target.roll,
+            20 * stiffnessScale,
+            4,
+            dt
+        );
         this.roll = Math.max(-0.5, Math.min(0.5, roll));
         this.rollVelocity = rollVelocity;
     }
@@ -132,7 +169,8 @@ export class BoatModel extends AMeshModel3D {
     }
 
     bowWorldPosition(): Vec3 {
-        return V3(0, 0, 0);
+        const localBowPosition = V3(this.length / 2, 0, 0);
+        return this.transform.appliedToPoint(localBowPosition);
     }
 
     forwardDirection(): Vec3 {
