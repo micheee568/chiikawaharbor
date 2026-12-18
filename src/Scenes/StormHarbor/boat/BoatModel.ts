@@ -1,10 +1,12 @@
-import {ASerializable, AShaderMaterial, Color, GetAppState, Quaternion, V3, Vec3, VertexArray3D} from "../../../anigraph";
+import {ASerializable, AShaderMaterial, Color, GetAppState, Quaternion, V2, V3, Vec3, VertexArray3D} from "../../../anigraph";
 import {AMeshModel3D} from "../../../anigraph/scene";
 import {Boat, BoatControls, HARBOR_HALF_SIZE, WATER_LEVEL} from "../StormHarborConstants";
 import {HarborObjectShaderModel} from "../objects/HarborObjectShaderModel";
 import {WaveSet} from "../waves/WaveSet";
 import {BoatGeometry} from "./BoatGeometry";
 import {BoatPartModel} from "./BoatPartModel";
+import {sampleSurfacePose} from "./Buoyancy";
+import {DampedSpring} from "./DampedSpring";
 
 @ASerializable("BoatModel")
 export class BoatModel extends AMeshModel3D {
@@ -70,6 +72,7 @@ export class BoatModel extends AMeshModel3D {
         const dt = this.lastT === undefined ? 0 : Math.min(0.05, Math.max(0, t - this.lastT));
         this.lastT = t;
         this.stepSteering(dt, stormLevel);
+        this.stepFloating(waves, t, dt);
         this.applyTransform();
     }
 
@@ -103,7 +106,22 @@ export class BoatModel extends AMeshModel3D {
         this.y = Math.max(-limit, Math.min(limit, this.y));
     }
 
-    stepFloating(waves: WaveSet, t: number, dt: number) {}
+    stepFloating(waves: WaveSet, t: number, dt: number) {
+        // where the water wants the hull to be
+        const target = sampleSurfacePose(waves, V2(this.x, this.y), this.heading, this.length, this.width, t);
+
+        const [height, heightVelocity] = DampedSpring.step(this.height, this.heightVelocity, target.height, 30, 6, dt);
+        this.height = height;
+        this.heightVelocity = heightVelocity;
+
+        const [pitch, pitchVelocity] = DampedSpring.step(this.pitch, this.pitchVelocity, target.pitch, 20, 4, dt);
+        this.pitch = Math.max(-0.5, Math.min(0.5, pitch));
+        this.pitchVelocity = pitchVelocity;
+
+        const [roll, rollVelocity] = DampedSpring.step(this.roll, this.rollVelocity, target.roll, 20, 4, dt);
+        this.roll = Math.max(-0.5, Math.min(0.5, roll));
+        this.rollVelocity = rollVelocity;
+    }
 
     applyTransform() {
         this.prsa.position = V3(this.x, this.y, this.height);
