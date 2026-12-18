@@ -166,4 +166,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     setBoatInput(throttle: number, rudder: number){ this.boat.setInput(throttle, rudder); }
+
+    orbitChaseCamera(dYaw: number, dPitch: number){ this.chaseCamera.addOrbit(dYaw, dPitch); }
+
+    zoomChaseCamera(factor: number){ this.chaseCamera.zoom(factor); }
 }
