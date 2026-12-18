@@ -1,8 +1,8 @@
-import {AFullScreenPass, AMeshModel3D, AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
+import {AFullScreenPass, AMeshModel3D, ARenderPass, AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D";
 import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
-import {FOG_DEBUG_VIEWS, WeatherControls} from "./StormHarborConstants";
+import {FOG_DEBUG_VIEWS, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
 import {BoatPartModel} from "./boat/BoatPartModel";
@@ -14,6 +14,8 @@ import {RainView} from "./weather/RainView";
 import {SprayModel} from "./weather/SprayModel";
 import {SprayView} from "./weather/SprayView";
 import {FogMaterial} from "./weather/FogMaterial";
+import {WaterShaderModel} from "./water/WaterShaderModel";
+import {WaveProbeModel} from "./water/WaveProbeModel";
 
 const STORM_SKYBOX_URLS = ["rt", "lf", "up", "dn", "ft", "bk"].map(
     face => `./images/cube/clouds/graycloud_${face}.jpg`);
@@ -22,6 +24,10 @@ export class StormHarborSceneController extends ASceneController3D {
     sceneTarget!: ARenderTarget;
     fogMaterial!: AShaderMaterial;
     fogPass!: AFullScreenPass;
+
+    reflectionTarget!: ARenderTarget;
+
+    reflectionPass!: ARenderPass;
 
     get model(): StormHarborSceneModel {
         return this._model as StormHarborSceneModel;
@@ -32,6 +38,7 @@ export class StormHarborSceneController extends ASceneController3D {
         this.addModelViewSpec(BoatPartModel, ATriangleMeshView);
         this.addModelViewSpec(PropModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
+        this.addModelViewSpec(WaveProbeModel, ATriangleMeshView);
         this.addModelViewSpec(BoatModel, ATriangleMeshView);
         this.addModelViewSpec(RainModel, RainView);
         this.addModelViewSpec(SprayModel, SprayView);
@@ -39,7 +46,7 @@ export class StormHarborSceneController extends ASceneController3D {
 
     async initScene(): Promise<void> {
         await super.initScene();
-        this.initSkyBoxCubeMap(STORM_SKYBOX_URLS, Quaternion.RotationX(Math.PI / 2));
+        this.initSkyBoxCubeMap(STORM_SKYBOX_URLS, SKYBOX_ROTATION);
     }
 
 
@@ -51,7 +58,22 @@ export class StormHarborSceneController extends ASceneController3D {
         this.enableRenderTargetDebugView();
     }
 
+    //draws scene from mirrored camera
     async initReflectionPass(): Promise<void> {
+        this.reflectionTarget = this.addRenderTarget("reflection", {scale: 0.5, format: "rgba8"});
+        WaterShaderModel.Instance.setReflectionTexture(this.model.water.material, this.reflectionTarget.targetTexture);
+        this.reflectionPass = this.addRenderPass(new ARenderPass({
+            name: "reflection",
+            sceneView: this.mainSceneView,
+            cameraModel: this.model.reflectionCamera,
+            renderTarget: this.reflectionTarget,
+            hide: [this.model.water, ...this.model.waveProbes],
+            beforeRender: () => {
+                this.model.updateReflectionCamera();
+                this.model.setClipBelowWater(true);
+            },
+            afterRender: () => this.model.setClipBelowWater(false),
+        }), 0);
     }
 
     async initPostProcessing(): Promise<void> {

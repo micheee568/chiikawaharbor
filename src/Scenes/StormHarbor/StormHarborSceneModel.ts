@@ -1,4 +1,4 @@
-import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
+import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
@@ -14,12 +14,15 @@ import {
     HARBOR_HALF_SIZE,
     SharedControls,
     WATER_LEVEL,
+    WaterControls,
     WeatherControls
 } from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
 import {SprayModel} from "./weather/SprayModel";
 import {ChaseCamera} from "./boat/ChaseCamera";
 import {WaterShaderModel} from "./water/WaterShaderModel";
+import {reflectedCameraPose} from "./water/Reflection";
+import {WaveProbeModel} from "./water/WaveProbeModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -37,6 +40,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
     waves!: WaveSet;
 
     water!: WaterModel;
+
+    waveProbes: WaveProbeModel[] = [];
+
+    reflectionCamera!: ACameraModel3D;
 
     rain!: RainModel;
 
@@ -74,6 +81,9 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWaterControls(appState: AppState) {
+        appState.addColorControl(WaterControls.WaterColor, Color.FromString("#0d2a3a"));
+        appState.addSliderIfMissing(WaterControls.ReflectionDistortion, 0.05, 0, 0.2, 0.005);
+        appState.addCheckboxControl(WaterControls.ShowWaveProbes, false);
     }
 
     initBoatControls(appState: AppState) {
@@ -131,6 +141,31 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.waves = WaveSet.Default();
         this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
+        this.initWaveProbes();
+        this.reflectionCamera = ACameraModel3D.CreatePerspectiveFOV(Math.PI / 3, 1, CAMERA_NEAR, CAMERA_FAR);
+        this.addNode(this.reflectionCamera);
+    }
+
+    //puts second camera under water, mirroring the main camera
+    updateReflectionCamera() {
+        this.reflectionCamera.camera.setProjection(this.camera.projection.clone());
+        this.reflectionCamera.setPose(reflectedCameraPose(this.camera.position, this.camera.forward, this.camera.up));
+        WaterShaderModel.Instance.setReflectionPV(this.water.material, this.reflectionCamera.camera.PV);
+    }
+
+    //5x5 grid of glowing balls, 4 apart, follow CPU wave height
+    initWaveProbes() {
+        const yellow = Color.FromString("#ffe000");
+        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, yellow, yellow);
+        for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+                const probe = WaveProbeModel.CreateProbe(material);
+                probe.prsa.position = V3(4 * i, 4 * j, WATER_LEVEL);
+                probe.visible = false;
+                this.waveProbes.push(probe);
+                this.addNode(probe);
+            }
+        }
     }
 
     initBoat() {
@@ -173,6 +208,26 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     updateWater(t: number) {
         this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
+        this.waves.applyToMaterial(this.water.material);
+        WaterShaderModel.Instance.setTime(this.water.material, t);
+        WaterShaderModel.Instance.setWaterColor(this.water.material,
+            GetAppState().getState(WaterControls.WaterColor) ?? Color.FromString("#0d2a3a"));
+        WaterShaderModel.Instance.setDistortion(this.water.material,
+            GetAppState().getState(WaterControls.ReflectionDistortion) ?? 0.05);
+        WaterShaderModel.Instance.setLighting(this.water.material, this.camera.position,
+            this.moonLight.transform.getPosition());
+        this.updateWaveProbes(t);
+    }
+
+    updateWaveProbes(t: number) {
+        const show = !!GetAppState().getState(WaterControls.ShowWaveProbes);
+        for (const probe of this.waveProbes) {
+            probe.visible = show;
+            if (show) {
+                const p = probe.prsa.position;
+                probe.prsa.position = V3(p.x, p.y, this.waves.heightAt(p.x, p.y, t));
+            }
+        }
     }
 
     updateBoat(t: number) {

@@ -1,6 +1,8 @@
 precision highp float;
 precision highp int;
 
+uniform mat4 sceneToWorld;
+
 varying vec4 vPosition;
 varying vec3 vNormal;
 varying vec3 vWorldPosition;
@@ -16,7 +18,7 @@ void main() {
 
     vPosition = modelViewMatrix * vec4(position, 1.0);
     vNormal = normalMatrix * normal;
-    vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+    vWorldPosition = (sceneToWorld * modelMatrix * vec4(position, 1.0)).xyz;
     vUv = uv;
     gl_Position = projectionMatrix * vPosition;
 }

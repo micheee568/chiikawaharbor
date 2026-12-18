@@ -1,6 +1,6 @@
 import {AShaderMaterial, ATexture, Color} from "../../../anigraph";
 import {ABlinnPhongShaderModel} from "../../../anigraph/rendering/shadermodels";
-import {WATER_LEVEL} from "../StormHarborConstants";
+import {SKYBOX_ROTATION, WATER_LEVEL} from "../StormHarborConstants";
 
 //shader for every lit obj in harbor
 
@@ -26,6 +26,7 @@ export class HarborObjectShaderModel extends ABlinnPhongShaderModel {
         mat.setUniformColor("emissive", emissive);
         mat.setUniform("clipBelowWater", false);
         mat.setUniform("waterLevel", WATER_LEVEL);
+        mat.setUniform("sceneToWorld", SKYBOX_ROTATION.getInverse().Mat4().asThreeJS());
         return mat;
     }
 }

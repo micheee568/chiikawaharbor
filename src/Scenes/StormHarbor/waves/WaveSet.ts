@@ -1,4 +1,4 @@
-import {AShaderMaterial, V2, V3, Vec2, Vec3} from "../../../anigraph";
+import {AShaderMaterial, V2, V3, V4, Vec2, Vec3} from "../../../anigraph";
 import {WATER_LEVEL} from "../StormHarborConstants";
 
 //1d wave
@@ -66,7 +66,23 @@ export class WaveSet {
         return V3(-this.amplitudeScale * dzdx, -this.amplitudeScale * dzdy, 1).getNormalized();
     }
 
-    //add water shader later
+    //send waves to water shader
     applyToMaterial(material: AShaderMaterial): void {
+        const count = Math.min(this.components.length, WaveSet.MAX_WAVES);
+        const waveA = [];
+        const waveB = [];
+        for (let i = 0; i < WaveSet.MAX_WAVES; i++) {
+            if (i < count) {
+                const c = this.components[i];
+                waveA.push(V4(c.direction.x, c.direction.y, c.amplitude * this.amplitudeScale, this.waveNumber(c)));
+                waveB.push(V4(this.angularFrequency(c), c.phase, 0, 0));
+            } else {
+                waveA.push(V4(0, 0, 0, 0));
+                waveB.push(V4(0, 0, 0, 0));
+            }
+        }
+        material.setUniform("waveA", waveA.map(v => v.asThreeJS()));
+        material.setUniform("waveB", waveB.map(v => v.asThreeJS()));
+        material.setUniform("waveCount", count, "int");
     }
 }
