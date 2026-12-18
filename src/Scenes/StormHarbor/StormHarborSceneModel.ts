@@ -19,6 +19,7 @@ import {
 import {RainModel} from "./weather/RainModel";
 import {SprayModel} from "./weather/SprayModel";
 import {ChaseCamera} from "./boat/ChaseCamera";
+import {WaterShaderModel} from "./water/WaterShaderModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -98,6 +99,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         await RainModel.LoadShaderModel();
         await SprayModel.LoadShaderModel();
         await AssetManager.loadTexture("./images/gradientParticle.png", "rainDrop");
+        await WaterShaderModel.Load();
     }
 
     initCamera(): void {
@@ -126,9 +128,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWater() {
-        this.waves = new WaveSet();
-        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#1b3a5c"));
-        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, material);
+        this.waves = WaveSet.Default();
+        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
     }
 
