@@ -1,11 +1,14 @@
-import {AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
+import {AFullScreenPass, AMeshModel3D, AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D";
-import {AFullScreenPass} from "../../anigraph";
 import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {FOG_DEBUG_VIEWS, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
+import {BoatPartModel} from "./boat/BoatPartModel";
+import {BoatMode} from "./boat/BoatMode";
+import {BoatModel} from "./boat/BoatModel";
+
 import {RainModel} from "./weather/RainModel";
 import {RainView} from "./weather/RainView";
 import {SprayModel} from "./weather/SprayModel";
@@ -26,8 +29,10 @@ export class StormHarborSceneController extends ASceneController3D {
 
     initModelViewSpecs(): void {
         super.initModelViewSpecs();
+        this.addModelViewSpec(BoatPartModel, ATriangleMeshView);
         this.addModelViewSpec(PropModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
+        this.addModelViewSpec(BoatModel, ATriangleMeshView);
         this.addModelViewSpec(RainModel, RainView);
         this.addModelViewSpec(SprayModel, SprayView);
     }
@@ -83,5 +88,7 @@ export class StormHarborSceneController extends ASceneController3D {
     }
 
     initBoatInteraction() {
+        this.defineInteractionMode(BoatMode.MODE_NAME, new BoatMode(this));
+        this.setCurrentInteractionMode(BoatMode.MODE_NAME);
     }
 }
