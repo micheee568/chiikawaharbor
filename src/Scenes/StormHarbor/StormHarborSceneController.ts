@@ -1,7 +1,7 @@
 import {AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
-import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneController3D";
-import {AFullScreenPass} from "../../anigraph/scene/AFullScreenPass";
-import {ARenderTarget} from "../../anigraph/rendering/target/ARenderTarget";
+import {ASceneController3D} from "../../anigraph/starter/Scene3D";
+import {AFullScreenPass} from "../../anigraph";
+import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {FOG_DEBUG_VIEWS, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";

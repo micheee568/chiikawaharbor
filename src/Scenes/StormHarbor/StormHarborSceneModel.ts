@@ -1,5 +1,5 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
-import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
+import {ASceneModel3D} from "../../anigraph/starter/Scene3D";
 import {
     CAMERA_FAR,
     CAMERA_NEAR,
