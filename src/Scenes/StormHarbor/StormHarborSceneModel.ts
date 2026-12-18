@@ -150,22 +150,6 @@ export class StormHarborSceneModel extends ASceneModel3D {
         }
     }
 
-    placeChaseCamera() {
-        const position = this.boat.transform.getPosition();
-        const heading = this.boat.heading;
-
-        // straight behind the boat, then up
-        const behind = V3(-Math.cos(heading), -Math.sin(heading), 0)
-            .times(BoatCamera.Distance);
-
-        const eye = position.plus(behind).plus(V3(0, 0, BoatCamera.Height));
-        const target = position.plus(V3(0, 0, BoatCamera.LookHeight));
-
-        this.cameraModel.setTransform(
-            NodeTransform3D.LookAt(eye, target, V3(0, 0, 1))
-        );
-    }
-
     updateWeather(t: number) {
         // clamped so a paused tab does not make drops jump through the water in one step
         const dt = Math.min(t - (this.lastWeatherTime ?? t), 0.1);
