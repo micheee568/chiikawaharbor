@@ -1,5 +1,5 @@
 import {ALabel} from "../../../anigraph";
-import type {ASceneController} from "../../../anigraph";
+import type {AInteractionEvent, ASceneController} from "../../../anigraph";
 import {ASceneInteractionMode} from "../../../anigraph/scene/interactionmodes/ASceneInteractionMode";
 import type {StormHarborSceneModel} from "../StormHarborSceneModel";
 
@@ -10,9 +10,14 @@ const KEYS = {
     right: ["d", "D", "ArrowRight"],
 };
 
+// Pixel movement is converted into radians of camera orbit.
+const ORBIT_SENSITIVITY = 0.005;
+
 @ALabel("BoatMode")
 export class BoatMode extends ASceneInteractionMode {
     static MODE_NAME = "Boat";
+
+    lastCursor?: {x: number, y: number};
 
     constructor(owner?: ASceneController, name: string = BoatMode.MODE_NAME) {
         super(name, owner);
@@ -29,18 +34,62 @@ export class BoatMode extends ASceneInteractionMode {
 
     beforeDeactivate(...args: any[]): void {
         super.beforeDeactivate(...args);
-        this.stormModel.setBoatInput(0, 0);
         this.stormModel.chaseCameraActive = false;
+        this.stormModel.setBoatInput(0, 0);
+        this.lastCursor = undefined;
+    }
+
+    onDragStart(event: AInteractionEvent): void {
+        const c = event.cursorPosition;
+        this.lastCursor = c ? {x: c.x, y: c.y} : undefined;
+    }
+
+    onDragMove(
+        event: AInteractionEvent,
+        interaction?: {dragDelta: {x: number, y: number}}
+    ): void {
+        const c = event.cursorPosition;
+
+        let dx = 0;
+        let dy = 0;
+
+        if (interaction) {
+            // ADragInteraction provides this movement in pixels.
+            dx = interaction.dragDelta.x;
+            dy = interaction.dragDelta.y;
+        } else if (c && this.lastCursor) {
+            // Fallback: calculate pixel movement from consecutive cursor positions.
+            dx = c.x - this.lastCursor.x;
+            dy = c.y - this.lastCursor.y;
+        }
+
+        // Drag right turns the view left; drag down lifts the camera.
+        this.stormModel.orbitChaseCamera(
+            -dx * ORBIT_SENSITIVITY,
+            dy * ORBIT_SENSITIVITY
+        );
+
+        this.lastCursor = c ? {x: c.x, y: c.y} : undefined;
+    }
+
+    onDragEnd(event: AInteractionEvent): void {
+        this.lastCursor = undefined;
+    }
+
+    onWheelMove(event: AInteractionEvent): void {
+        const delta = event.wheelDelta.y || event.wheelDelta.x;
+        this.stormModel.zoomChaseCamera(Math.exp(delta * 0.002));
     }
 
     timeUpdate(t: number, ...args: any[]): void {
         super.timeUpdate(t, ...args);
+
         const down = this.getKeyDownState();
-        // 1 if any key in the list is held
         const held = (keys: string[]) => keys.some(k => down[k]) ? 1 : 0;
+
         const throttle = held(KEYS.forward) - held(KEYS.back);
-        // a is left and counts as positive
         const rudder = held(KEYS.left) - held(KEYS.right);
+
         this.stormModel.setBoatInput(throttle, rudder);
     }
 }
