@@ -52,6 +52,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     initWaterControls(appState: AppState) {
         appState.addColorControl(WaterControls.WaterColor, Color.FromString("#0d2a3a"));
+        appState.addSliderIfMissing(WaterControls.ReflectionDistortion, 0.05, 0, 0.2, 0.005);
         appState.addCheckboxControl(WaterControls.ShowWaveProbes, false);
     }
 
@@ -154,6 +155,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
         WaterShaderModel.Instance.setTime(this.water.material, t);
         WaterShaderModel.Instance.setWaterColor(this.water.material,
             GetAppState().getState(WaterControls.WaterColor) ?? Color.FromString("#0d2a3a"));
+        WaterShaderModel.Instance.setDistortion(this.water.material,
+            GetAppState().getState(WaterControls.ReflectionDistortion) ?? 0.05);
         WaterShaderModel.Instance.setLighting(this.water.material, this.camera.position,
             this.moonLight.transform.getPosition());
         this.updateWaveProbes(t);

@@ -15,12 +15,17 @@ export class WaterShaderModel extends AShaderModel {
         mat.setUniformColor("deepColor", Color.FromString("#0d2a3a"));
         mat.setUniform("waterLevel", WATER_LEVEL);
         mat.setUniform("fresnelBias", FRESNEL_BIAS);
+        this.setDistortion(mat, 0.05);
         this.setReflectionPV(mat, Mat4.Identity());
         return mat;
     }
 
     setWaterColor(material: AShaderMaterial, color: Color) {
         material.setUniformColor("deepColor", color);
+    }
+
+    setDistortion(material: AShaderMaterial, amount: number) {
+        material.setUniform("reflectionDistortion", amount);
     }
 
     setLighting(material: AShaderMaterial, eye: Vec3, moon: Vec3) {
