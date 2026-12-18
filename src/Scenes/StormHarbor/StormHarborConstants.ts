@@ -6,7 +6,6 @@ export const CAMERA_NEAR = 0.1;
 export const CAMERA_FAR = 400;
 export const WIND_DIRECTION = V3(0.8, -0.6, 0);
 export const SharedControls = {StormLevel: "StormLevel"};
-export const BoatControls = {};
 export const WeatherControls = {RainAmount: "RainAmount"};
 export const GameplayControls = {};
 export const BoatCamera = {Distance: 9, Height: 3.5, LookHeight: 1};
