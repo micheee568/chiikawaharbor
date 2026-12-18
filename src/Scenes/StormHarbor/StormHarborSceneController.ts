@@ -2,7 +2,7 @@ import {AFullScreenPass, AMeshModel3D, ARenderPass, AShaderMaterial, ATriangleMe
 import {ASceneController3D} from "../../anigraph/starter/Scene3D";
 import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
-import {FOG_DEBUG_VIEWS, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
+import {FOG_DEBUG_VIEWS, OUTLINE_COLOR, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
 import {BoatPartModel} from "./boat/BoatPartModel";
@@ -99,6 +99,9 @@ export class StormHarborSceneController extends ASceneController3D {
         this.fogMaterial.setUniform("fogDensity", fog.density);
         this.fogMaterial.setUniform("fogHeightFalloff", fog.heightFalloff);
         this.fogMaterial.setUniform("waterLevel", fog.waterLevel);
+        this.fogMaterial.setUniform("outlineColor", OUTLINE_COLOR);
+        this.fogMaterial.setUniform("outlineWidth", fog.outlineWidth);
+        this.fogMaterial.setUniform("outlineStrength", fog.outlineStrength);
     }
 
     async initHUDPass(): Promise<void> {

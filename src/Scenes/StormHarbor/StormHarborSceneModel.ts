@@ -55,7 +55,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
     weatherStorm: number = 0;
 
     // read by the controller's fog pass every frame
-    fogSettings = {color: V3(0.45, 0.52, 0.6), density: 0.004, heightFalloff: 8, waterLevel: WATER_LEVEL};
+    fogSettings = {
+        color: V3(0.45, 0.52, 0.6), density: 0.004, heightFalloff: 8, waterLevel: WATER_LEVEL,
+        outlineWidth: 1.5, outlineStrength: 0.85,
+    };
 
     chaseCamera!: ChaseCamera;
 
@@ -98,6 +101,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
         appState.setSelectionControl(WeatherControls.FogDebugView, FOG_DEBUG_VIEWS[0], FOG_DEBUG_VIEWS);
         appState.addCheckboxControl(WeatherControls.FogOn, true);
         appState.addSliderIfMissing(WeatherControls.FogDensityScale, 1, 0, 3, 0.01);
+        appState.addCheckboxControl(WeatherControls.OutlinesOn, true);
+        appState.addSliderIfMissing(WeatherControls.OutlineWidth, 1.5, 0.5, 3, 0.1);
     }
 
     initGameplayControls(appState: AppState) {
@@ -265,6 +270,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.fogSettings.density = on ? (0.004 + (0.05 - 0.004) * w) * scale : 0;
         const calm = V3(0.45, 0.52, 0.6), storm = V3(0.2, 0.22, 0.25);
         this.fogSettings.color = calm.plus(storm.minus(calm).times(w));
+        this.fogSettings.outlineWidth = appState.getState(WeatherControls.OutlineWidth) ?? 1.5;
+        this.fogSettings.outlineStrength = (appState.getState(WeatherControls.OutlinesOn) ?? true) ? 0.85 : 0;
     }
 
     emitBowSpray() {

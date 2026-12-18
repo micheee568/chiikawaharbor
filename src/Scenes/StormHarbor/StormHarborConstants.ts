@@ -16,8 +16,11 @@ export const WeatherControls = {
     FogDebugView: "FogDebugView",
     FogOn: "FogOn",
     FogDensityScale: "FogDensityScale",
+    OutlinesOn: "OutlinesOn",
+    OutlineWidth: "OutlineWidth",
 };
-export const FOG_DEBUG_VIEWS = ["Final", "LinearDepth", "WorldHeight"];
+export const FOG_DEBUG_VIEWS = ["Final", "LinearDepth", "WorldHeight", "Outlines"];
+export const OUTLINE_COLOR = V3(0x2b, 0x22, 0x33).times(1 / 255);
 export const GameplayControls = {};
 export const BoatCamera = {Distance: 9, Height: 3.5, LookHeight: 1};
 export const BoatControls = {Thrust: "Thrust", TurnRate: "TurnRate", SmoothCamera: "SmoothCamera", CameraLag: "CameraLag"};
