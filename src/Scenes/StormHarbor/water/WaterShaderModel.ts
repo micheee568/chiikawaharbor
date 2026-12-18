@@ -1,5 +1,5 @@
-import {AShaderMaterial, AShaderModel, ATexture, Color, Mat4} from "../../../anigraph";
-import {WATER_LEVEL} from "../StormHarborConstants";
+import {AShaderMaterial, AShaderModel, ATexture, Color, Mat4, Vec3} from "../../../anigraph";
+import {FRESNEL_BIAS, WATER_LEVEL} from "../StormHarborConstants";
 
 export class WaterShaderModel extends AShaderModel {
     static Instance: WaterShaderModel;
@@ -14,8 +14,18 @@ export class WaterShaderModel extends AShaderModel {
         const mat = super.CreateMaterial();
         mat.setUniformColor("deepColor", Color.FromString("#0d2a3a"));
         mat.setUniform("waterLevel", WATER_LEVEL);
+        mat.setUniform("fresnelBias", FRESNEL_BIAS);
         this.setReflectionPV(mat, Mat4.Identity());
         return mat;
+    }
+
+    setWaterColor(material: AShaderMaterial, color: Color) {
+        material.setUniformColor("deepColor", color);
+    }
+
+    setLighting(material: AShaderMaterial, eye: Vec3, moon: Vec3) {
+        material.setUniform("eyePosition", eye);
+        material.setUniform("moonPosition", moon);
     }
 
     setTime(material: AShaderMaterial, t: number) {
