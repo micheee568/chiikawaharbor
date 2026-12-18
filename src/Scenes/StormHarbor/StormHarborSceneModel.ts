@@ -170,4 +170,16 @@ export class StormHarborSceneModel extends ASceneModel3D {
     orbitChaseCamera(dYaw: number, dPitch: number){ this.chaseCamera.addOrbit(dYaw, dPitch); }
 
     zoomChaseCamera(factor: number){ this.chaseCamera.zoom(factor); }
+
+    toggleCameraMode() {
+        const started = this.addTimedAction(
+            (p: number) => { this.chaseCamera.blendProgress = p; },
+            0.6,
+            () => { this.chaseCamera.endTransition(); },
+            undefined,
+            "cameraBlend"
+        );
+        // a press during a blend is ignored
+        if (started !== undefined){ this.chaseCamera.beginTransition(); }
+    }
 }
