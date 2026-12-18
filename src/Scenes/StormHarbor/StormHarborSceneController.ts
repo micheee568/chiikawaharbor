@@ -1,8 +1,9 @@
-import {AShaderMaterial, ATriangleMeshView, Quaternion} from "../../anigraph";
+import {AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneController3D";
 import {AFullScreenPass} from "../../anigraph/scene/AFullScreenPass";
 import {ARenderTarget} from "../../anigraph/rendering/target/ARenderTarget";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
+import {FOG_DEBUG_VIEWS, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
 import {RainModel} from "./weather/RainModel";
@@ -56,9 +57,16 @@ export class StormHarborSceneController extends ASceneController3D {
             name: "fog",
             material: this.fogMaterial,
             inputs: {input: this.sceneTarget, inputDepth: this.sceneTarget.depthTexture},
+            beforeRender: () => this.updateFogUniforms(),
         })) as AFullScreenPass;
         //last so the canvas keeps showing the scene while the fog shader loads
         this.mainRenderPass.renderTarget = this.sceneTarget;
+    }
+
+    updateFogUniforms() {
+        FogMaterial.setCameraUniforms(this.fogMaterial, this.model.camera);
+        const view = FOG_DEBUG_VIEWS.indexOf(GetAppState().getState(WeatherControls.FogDebugView));
+        this.fogMaterial.setUniform("fogDebugView", Math.max(view, 0), "int");
     }
 
     async initHUDPass(): Promise<void> {

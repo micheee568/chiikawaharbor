@@ -1,6 +1,6 @@
 import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
+import {CAMERA_FAR, CAMERA_NEAR, FOG_DEBUG_VIEWS, HARBOR_HALF_SIZE, SharedControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
@@ -54,6 +54,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     initWeatherControls(appState: AppState) {
         appState.addSliderIfMissing(WeatherControls.RainAmount, 1, 0, 1, 0.01);
+        appState.setSelectionControl(WeatherControls.FogDebugView, FOG_DEBUG_VIEWS[0], FOG_DEBUG_VIEWS);
     }
 
     initGameplayControls(appState: AppState) {

@@ -12,5 +12,10 @@ export class FogMaterial {
     }
 
     static setCameraUniforms(material: AShaderMaterial, camera: ACamera) {
+        material.setUniform("near", camera.zNear);
+        material.setUniform("far", camera.zFar);
+        material.setUniform("inverseProjection", camera.getProjectionInverse().asThreeJS(), "mat4");
+        material.setUniform("cameraWorld", camera.pose.getMat4().asThreeJS(), "mat4");
+        material.setUniform("cameraWorldPosition", camera.position);
     }
 }
