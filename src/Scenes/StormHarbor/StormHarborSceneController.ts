@@ -7,6 +7,8 @@ import {BoatPartModel} from "./boat/BoatPartModel";
 import {BoatMode} from "./boat/BoatMode";
 import {BoatModel} from "./boat/BoatModel";
 
+import {RainModel} from "./weather/RainModel";
+import {RainView} from "./weather/RainView";
 
 const STORM_SKYBOX_URLS = ["rt", "lf", "up", "dn", "ft", "bk"].map(
     face => `./images/cube/clouds/graycloud_${face}.jpg`);
@@ -23,6 +25,7 @@ export class StormHarborSceneController extends ASceneController3D {
         this.addModelViewSpec(PropModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
         this.addModelViewSpec(BoatModel, ATriangleMeshView);
+        this.addModelViewSpec(RainModel, RainView);
     }
 
     async initScene(): Promise<void> {
