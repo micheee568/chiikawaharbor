@@ -59,6 +59,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initBoatControls(appState: AppState) {
         appState.addSliderIfMissing(BoatControls.Thrust, 6, 0, 20, 0.1);
         appState.addSliderIfMissing(BoatControls.TurnRate, 1.2, 0, 4, 0.05);
+        appState.addCheckboxControl(BoatControls.SmoothCamera, true);
+        appState.addSliderIfMissing(BoatControls.CameraLag, 0.35, 0.05, 1, 0.01);
     }
 
     initWeatherControls(appState: AppState) {
