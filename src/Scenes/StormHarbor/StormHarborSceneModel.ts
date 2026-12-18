@@ -7,6 +7,7 @@ import {WaterModel} from "./water/WaterModel";
 import {BoatModel} from "./boat/BoatModel";
 import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL, WeatherControls} from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
+import {ChaseCamera} from "./boat/ChaseCamera";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -28,6 +29,10 @@ export class StormHarborSceneModel extends ASceneModel3D {
     rain!: RainModel;
 
     lastWeatherTime?: number;
+
+    chaseCamera!: ChaseCamera;
+
+    cameraLastT?: number;
 
     registerObjectMaterial(material: AShaderMaterial): AShaderMaterial {
         this.clippedMaterials.push(material);
@@ -113,6 +118,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.addNode(this.boat);
 
         for (const partMaterial of this.boat.materials()){ this.registerObjectMaterial(partMaterial); }
+        this.chaseCamera = new ChaseCamera();
     }
 
     initWeather() {
@@ -137,7 +143,11 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     updateBoat(t: number) {
         this.boat.update(t, this.waves, this.stormLevel);
-        if (this.chaseCameraActive){ this.placeChaseCamera(); }
+        const dt = this.cameraLastT === undefined ? 0 : Math.min(0.05, Math.max(0, t - this.cameraLastT));
+        this.cameraLastT = t;
+        if (this.chaseCameraActive) {
+            this.cameraModel.setTransform(this.chaseCamera.update(this.boat, this.waves, t, dt));
+        }
     }
 
     placeChaseCamera() {
