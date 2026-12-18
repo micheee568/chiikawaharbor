@@ -88,6 +88,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initBoat() {
+        for (const partMaterial of this.boat.materials()){ this.registerObjectMaterial(partMaterial); }
     }
 
     initWeather() {

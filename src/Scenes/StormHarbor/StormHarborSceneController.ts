@@ -3,6 +3,7 @@ import {ASceneController3D} from "../../anigraph/starter/Scene3D/ASceneControlle
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {PropModel} from "./objects/PropModel";
 import {WaterModel} from "./water/WaterModel";
+import {BoatPartModel} from "./boat/BoatPartModel";
 
 const STORM_SKYBOX_URLS = ["rt", "lf", "up", "dn", "ft", "bk"].map(
     face => `./images/cube/clouds/graycloud_${face}.jpg`);
@@ -15,6 +16,7 @@ export class StormHarborSceneController extends ASceneController3D {
 
     initModelViewSpecs(): void {
         super.initModelViewSpecs();
+        this.addModelViewSpec(BoatPartModel, ATriangleMeshView);
         this.addModelViewSpec(PropModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
     }
