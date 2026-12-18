@@ -14,6 +14,7 @@ export class WaterShaderModel extends AShaderModel {
         const mat = super.CreateMaterial();
         mat.setUniformColor("deepColor", Color.FromString("#0d2a3a"));
         mat.setUniform("waterLevel", WATER_LEVEL);
+        this.setReflectionPV(mat, Mat4.Identity());
         return mat;
     }
 
@@ -21,6 +22,11 @@ export class WaterShaderModel extends AShaderModel {
         material.setUniform("time", t);
     }
 
-    setReflection(material: AShaderMaterial, texture: ATexture, pv: Mat4) {
+    setReflectionTexture(material: AShaderMaterial, texture: ATexture) {
+        material.setTexture("reflection", texture);
+    }
+
+    setReflectionPV(material: AShaderMaterial, pv: Mat4) {
+        material.setUniform("reflectionPV", pv.asThreeJS(), "mat4");
     }
 }

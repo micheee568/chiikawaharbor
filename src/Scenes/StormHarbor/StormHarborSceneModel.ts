@@ -1,4 +1,4 @@
-import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
+import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
 import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
@@ -6,6 +6,7 @@ import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {WaterShaderModel} from "./water/WaterShaderModel";
+import {reflectedCameraPose} from "./water/Reflection";
 import {WaveProbeModel} from "./water/WaveProbeModel";
 import {RainModel} from "./weather/RainModel";
 
@@ -23,6 +24,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     water!: WaterModel;
 
     waveProbes: WaveProbeModel[] = [];
+
+    reflectionCamera!: ACameraModel3D;
 
     rain!: RainModel;
 
@@ -99,6 +102,15 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
         this.initWaveProbes();
+        this.reflectionCamera = ACameraModel3D.CreatePerspectiveFOV(Math.PI / 3, 1, CAMERA_NEAR, CAMERA_FAR);
+        this.addNode(this.reflectionCamera);
+    }
+
+    //puts second camera under water, mirroring the main camera
+    updateReflectionCamera() {
+        this.reflectionCamera.camera.setProjection(this.camera.projection.clone());
+        this.reflectionCamera.setPose(reflectedCameraPose(this.camera.position, this.camera.forward, this.camera.up));
+        WaterShaderModel.Instance.setReflectionPV(this.water.material, this.reflectionCamera.camera.PV);
     }
 
     //5x5 grid of glowing balls, 4 apart, follow CPU wave height
