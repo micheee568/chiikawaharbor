@@ -26,6 +26,10 @@ export class HarborObjectShaderModel extends ABlinnPhongShaderModel {
         mat.setUniformColor("emissive", emissive);
         mat.setUniform("clipBelowWater", false);
         mat.setUniform("waterLevel", WATER_LEVEL);
+        mat.setUniform("toonBands", 3);
+        mat.setUniform("toonAmount", 1);
+        mat.setUniform("rimStrength", 0.35);
+        mat.setUniform("rimPower", 3);
         mat.setUniform("sceneToWorld", SKYBOX_ROTATION.getInverse().Mat4().asThreeJS());
         return mat;
     }

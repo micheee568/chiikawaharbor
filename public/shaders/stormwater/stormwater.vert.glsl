@@ -11,6 +11,7 @@ uniform float waterLevel;
 
 varying vec3 vWorldPosition;
 varying vec3 vNormal;
+varying float vWaveHeight;
 
 float wavePhase(int i, vec2 p) {
     return waveA[i].w * dot(waveA[i].xy, p) - waveB[i].x * time + waveB[i].y;
@@ -34,10 +35,20 @@ vec3 waveNormal(vec2 p) {
     return normalize(vec3(-slope, 1.0));
 }
 
+float totalAmplitude() {
+    float a = 0.0;
+    for (int i = 0; i < MAX_WAVES; i++) {
+        if (i >= waveCount) break;
+        a += abs(waveA[i].z);
+    }
+    return a;
+}
+
 void main() {
     float h = waveHeight(position.xy);
     vec3 displaced = vec3(position.xy, position.z + h);
     vWorldPosition = vec3(position.xy, waterLevel + h);
     vNormal = waveNormal(position.xy);
+    vWaveHeight = h / max(totalAmplitude(), 0.0001);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(displaced, 1.0);
 }

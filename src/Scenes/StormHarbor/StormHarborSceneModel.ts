@@ -1,6 +1,6 @@
 import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls} from "./StormHarborConstants";
+import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls, Palette} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
@@ -13,6 +13,10 @@ import {RainModel} from "./weather/RainModel";
 export class StormHarborSceneModel extends ASceneModel3D {
 
     stormLevel: number = 0;
+
+    smoothedStorm: number = 0;
+
+    lastWaterTime?: number;
 
     //stuff thats partially under the water
     clippedMaterials: AShaderMaterial[] = [];
@@ -53,6 +57,9 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initWaterControls(appState: AppState) {
         appState.addColorControl(WaterControls.WaterColor, Color.FromString("#0d2a3a"));
         appState.addSliderIfMissing(WaterControls.ReflectionDistortion, 0.05, 0, 0.2, 0.005);
+        appState.addSliderIfMissing(WaterControls.ToonAmount, 1, 0, 1, 0.01);
+        appState.addSliderIfMissing(WaterControls.ToonBands, 3, 2, 6, 1);
+        appState.addSliderIfMissing(WaterControls.FoamAmount, 0.5, 0, 1, 0.01);
         appState.addCheckboxControl(WaterControls.ShowWaveProbes, false);
     }
 
@@ -94,7 +101,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         const half = 0.4;
         for (const [x, y] of [[-8, 10], [8, 10], [-8, 20], [8, 20]]) {
             const material = this.registerObjectMaterial(
-                HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#8a6f50")));
+                HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#5c4330")));
             this.addNode(PropModel.CreateBox(V3(x - half, y - half, -3), V3(x + half, y + half, 5), material));
         }
     }
@@ -150,16 +157,41 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     updateWater(t: number) {
-        this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
+        const dt = Math.min(t - (this.lastWaterTime ?? t), 0.1);
+        this.lastWaterTime = t;
+        this.smoothedStorm += (this.stormLevel - this.smoothedStorm) * (1 - Math.exp(-dt / 2));
+        this.waves.amplitudeScale = 0.6 + 2.4 * this.smoothedStorm;
         this.waves.applyToMaterial(this.water.material);
         WaterShaderModel.Instance.setTime(this.water.material, t);
+
+        //darker water during storm
+        const stormColor: Color = GetAppState().getState(WaterControls.WaterColor) ?? Color.FromString("#0d2a3a");
+        const calmColor = StormHarborSceneModel.MixColors(Palette.lilac, stormColor, 0.85);
         WaterShaderModel.Instance.setWaterColor(this.water.material,
-            GetAppState().getState(WaterControls.WaterColor) ?? Color.FromString("#0d2a3a"));
+            StormHarborSceneModel.MixColors(calmColor, stormColor, this.smoothedStorm));
+        WaterShaderModel.Instance.setToon(this.water.material,
+            GetAppState().getState(WaterControls.ToonAmount) ?? 1,
+            GetAppState().getState(WaterControls.ToonBands) ?? 3,
+            GetAppState().getState(WaterControls.FoamAmount) ?? 0.5, this.smoothedStorm);
         WaterShaderModel.Instance.setDistortion(this.water.material,
             GetAppState().getState(WaterControls.ReflectionDistortion) ?? 0.05);
         WaterShaderModel.Instance.setLighting(this.water.material, this.camera.position,
             this.moonLight.transform.getPosition());
         this.updateWaveProbes(t);
+        this.updateToon();
+    }
+
+    static MixColors(a: Color, b: Color, t: number): Color {
+        return Color.FromRGBA(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+
+    updateToon() {
+        const amount = GetAppState().getState(WaterControls.ToonAmount) ?? 1;
+        const bands = GetAppState().getState(WaterControls.ToonBands) ?? 3;
+        for (const material of this.clippedMaterials) {
+            material.setUniform("toonAmount", amount);
+            material.setUniform("toonBands", bands);
+        }
     }
 
     updateWaveProbes(t: number) {
