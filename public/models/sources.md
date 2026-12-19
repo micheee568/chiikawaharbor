@@ -40,6 +40,8 @@ Skyboxes for `initSkyBoxCubeMap` (see `src/anigraph/starter/Scene3D/ASceneContro
 
 ## Sounds (`sounds/`)
 
-| Asset | Source |
-|---|---|
-| `sounds/Pop1.wav` | Made by Abe Davis for the course. |
+| Asset | Source                                                                                                                                                                                          |
+|---|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `sounds/Pop1.wav` | Made by Abe Davis for the course.                                                                                                                                                               |
+| `sounds/rain_loop.mp3` | 20260531 Raining in Bangkok 01 by kijjaz -- https://freesound.org/s/856405/ -- License: Creative Commons 0|
+| `sounds/thunder1.mp3` | Thunder 08 by Emulius -- https://freesound.org/s/744723/ -- License: Creative Commons 0                                                                                                                                                                   |

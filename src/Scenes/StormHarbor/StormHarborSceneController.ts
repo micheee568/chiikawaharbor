@@ -102,6 +102,7 @@ export class StormHarborSceneController extends ASceneController3D {
         this.fogMaterial.setUniform("outlineColor", OUTLINE_COLOR);
         this.fogMaterial.setUniform("outlineWidth", fog.outlineWidth);
         this.fogMaterial.setUniform("outlineStrength", fog.outlineStrength);
+        this.fogMaterial.setUniform("flash", fog.flash);
     }
 
     async initHUDPass(): Promise<void> {

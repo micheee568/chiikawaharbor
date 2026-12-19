@@ -19,6 +19,8 @@ import {
 } from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
 import {SprayModel} from "./weather/SprayModel";
+import {Lightning, THUNDER_SOUNDS} from "./weather/Lightning";
+import {AudioManager} from "../../anigraph/audio/AAudioManager";
 import {ChaseCamera} from "./boat/ChaseCamera";
 import {WaterShaderModel} from "./water/WaterShaderModel";
 import {reflectedCameraPose} from "./water/Reflection";
@@ -51,13 +53,17 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     lastWeatherTime?: number;
 
+    lightning!: Lightning;
+
+    ambientSoundStarted = false;
+
     // follows stormLevel smoothly, so the fog thickens gradually
     weatherStorm: number = 0;
 
     // read by the controller's fog pass every frame
     fogSettings = {
         color: V3(0.45, 0.52, 0.6), density: 0.004, heightFalloff: 8, waterLevel: WATER_LEVEL,
-        outlineWidth: 1.5, outlineStrength: 0.85,
+        outlineWidth: 1.5, outlineStrength: 0.85, flash: 0,
     };
 
     chaseCamera!: ChaseCamera;
@@ -103,6 +109,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         appState.addSliderIfMissing(WeatherControls.FogDensityScale, 1, 0, 3, 0.01);
         appState.addCheckboxControl(WeatherControls.OutlinesOn, true);
         appState.addSliderIfMissing(WeatherControls.OutlineWidth, 1.5, 0.5, 3, 0.1);
+        appState.addCheckboxControl(WeatherControls.LightningOn, true);
     }
 
     initGameplayControls(appState: AppState) {
@@ -114,6 +121,13 @@ export class StormHarborSceneModel extends ASceneModel3D {
         await RainModel.LoadShaderModel();
         await SprayModel.LoadShaderModel();
         await AssetManager.loadTexture("./images/gradientParticle.png", "rainDrop");
+        for (const name of ["rain_loop", ...THUNDER_SOUNDS]) {
+            try {
+                await AudioManager.LoadSound(name, `./sounds/${name}.mp3`);
+            } catch (e) {
+                console.warn(`Missing sound ./sounds/${name}.mp3`, e);
+            }
+        }
         await WaterShaderModel.Load();
     }
 
@@ -198,6 +212,29 @@ export class StormHarborSceneModel extends ASceneModel3D {
                 this.spray.emit(position, V3(0, 0, 0), Math.PI / 4, 2, 0.35, 0.05, 1.8);
             }
         };
+        this.lightning = new Lightning(this);
+        const start = () => this.startAmbientSound();
+        window.addEventListener("keydown", start, {once: true});
+        window.addEventListener("pointerdown", start, {once: true});
+    }
+
+    startAmbientSound() {
+        const rain = AudioManager.getSound("rain_loop");
+        if (this.ambientSoundStarted || !rain) {
+            return;
+        }
+        this.ambientSoundStarted = true;
+        rain.loop(true);
+        rain.volume(0);
+        rain.play();
+    }
+
+    updateLightning(t: number) {
+        this.lightning.enabled = GetAppState().getState(WeatherControls.LightningOn) ?? true;
+        this.lightning.update(t, this.stormLevel);
+        this.fogSettings.flash = this.lightning.brightness;
+        this.moonLight.intensity = 1 + 4 * this.lightning.brightness;
+        AudioManager.getSound("rain_loop")?.volume(0.15 + 0.85 * this.weatherStorm);
     }
 
     initGameplay() {
@@ -255,6 +292,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.spray.cameraRight = this.camera.right;
         this.spray.cameraUp = this.camera.up;
         this.updateFog(dt);
+        this.updateLightning(t);
         this.emitBowSpray();
         this.spray.step(dt, this.waves, t);
         this.spray.timeUpdate(t);

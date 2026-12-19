@@ -22,6 +22,8 @@ uniform vec3 outlineColor;
 uniform float outlineWidth;
 uniform float outlineStrength;
 
+uniform float flash;
+
 varying vec2 vUv;
 
 float linearDepth(float d) {
@@ -89,7 +91,9 @@ void main() {
     float d = texture(inputDepthMap, vUv).r;
     float outline = outlineAmount(vUv, d);
     color = mix(color, outlineColor, outline * outlineStrength);
-    color = mix(color, fogColor, fogAmount(vUv, d));
+    vec3 flashColor = vec3(0.8, 0.85, 1.0);
+    color = mix(color, mix(fogColor, flashColor, 0.5 * flash), fogAmount(vUv, d));
+    color += flash * 0.6 * flashColor;
 
     if (fogDebugView == 1) {
         color = vec3(linearDepth(d) / far);

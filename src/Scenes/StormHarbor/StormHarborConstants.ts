@@ -18,6 +18,7 @@ export const WeatherControls = {
     FogDensityScale: "FogDensityScale",
     OutlinesOn: "OutlinesOn",
     OutlineWidth: "OutlineWidth",
+    LightningOn: "LightningOn",
 };
 export const FOG_DEBUG_VIEWS = ["Final", "LinearDepth", "WorldHeight", "Outlines"];
 export const OUTLINE_COLOR = V3(0x2b, 0x22, 0x33).times(1 / 255);
