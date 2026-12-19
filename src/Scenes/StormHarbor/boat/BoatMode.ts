@@ -10,6 +10,8 @@ const KEYS = {
     right: ["d", "D", "ArrowRight"],
 };
 
+//cHeld: boolean = false;
+
 // Pixel movement is converted into radians of camera orbit.
 const ORBIT_SENSITIVITY = 0.005;
 
@@ -18,6 +20,7 @@ export class BoatMode extends ASceneInteractionMode {
     static MODE_NAME = "Boat";
 
     lastCursor?: {x: number, y: number};
+    cHeld : boolean = false;
 
     constructor(owner?: ASceneController, name: string = BoatMode.MODE_NAME) {
         super(name, owner);
@@ -91,5 +94,18 @@ export class BoatMode extends ASceneInteractionMode {
         const rudder = held(KEYS.left) - held(KEYS.right);
 
         this.stormModel.setBoatInput(throttle, rudder);
+    }
+
+    onKeyDown(event: AInteractionEvent): void {
+        if ((event.key === "c" || event.key === "C") && !this.cHeld) {
+            this.cHeld = true;
+            this.stormModel.toggleCameraMode();
+        }
+    }
+
+    onKeyUp(event: AInteractionEvent): void {
+        if (event.key === "c" || event.key === "C") {
+            this.cHeld = false;
+        }
     }
 }

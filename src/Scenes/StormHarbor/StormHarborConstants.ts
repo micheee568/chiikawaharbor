@@ -24,5 +24,7 @@ export const FOG_DEBUG_VIEWS = ["Final", "LinearDepth", "WorldHeight", "Outlines
 export const OUTLINE_COLOR = V3(0x2b, 0x22, 0x33).times(1 / 255);
 export const GameplayControls = {};
 export const BoatCamera = {Distance: 9, Height: 3.5, LookHeight: 1};
-export const BoatControls = {Thrust: "Thrust", TurnRate: "TurnRate", SmoothCamera: "SmoothCamera", CameraLag: "CameraLag"};
+export const BoatControls = {Thrust: "Thrust", TurnRate: "TurnRate", SmoothCamera: "SmoothCamera",
+    CameraLag: "CameraLag", WindStrength: "WindStrength", ShowBuoyancyPoints: "ShowBuoyancyPoints",
+    FloatOn: "FloatOn"};
 export const Boat = {ReverseFactor: 0.5, LinearDrag: 0.5, QuadDrag: 0.1, TurnSpeedRef: 3, WallMargin: 3};
