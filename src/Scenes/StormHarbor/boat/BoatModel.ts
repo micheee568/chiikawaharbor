@@ -113,6 +113,21 @@ export class BoatModel extends AMeshModel3D {
     }
 
     stepFloating(waves: WaveSet, t: number, dt: number, stormLevel: number) {
+        const floatingOn = GetAppState().getState(BoatControls.FloatingOn) ?? true;
+
+        if (!floatingOn) {
+            this.height = WATER_LEVEL;
+            this.heightVelocity = 0;
+
+            this.pitch = 0;
+            this.pitchVelocity = 0;
+
+            this.roll = 0;
+            this.rollVelocity = 0;
+
+            return;
+        }
+
         // Where the water wants the hull to be.
         const target = sampleSurfacePose(
             waves,
@@ -176,4 +191,18 @@ export class BoatModel extends AMeshModel3D {
     forwardDirection(): Vec3 {
         return V3(Math.cos(this.heading), Math.sin(this.heading), 0);
     }
+
+    buoyancySampleWorldPositions(): Vec3[] {
+        const localPoints = [
+            V3(-this.length / 2, -this.width / 2, 0),
+            V3(-this.length / 2, this.width / 2, 0),
+            V3(this.length / 2, -this.width / 2, 0),
+            V3(this.length / 2, this.width / 2, 0)
+        ];
+
+        return localPoints.map(point =>
+            this.transform.appliedToPoint(point)
+        );
+    }
+
 }

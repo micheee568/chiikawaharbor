@@ -6,6 +6,7 @@ import {WaterModel} from "./water/WaterModel";
 import {BoatPartModel} from "./boat/BoatPartModel";
 import {BoatMode} from "./boat/BoatMode";
 import {BoatModel} from "./boat/BoatModel";
+import {BuoyancyPointModel} from "./boat/BuoyancyPointModel";
 
 import {RainModel} from "./weather/RainModel";
 import {RainView} from "./weather/RainView";
@@ -26,6 +27,7 @@ export class StormHarborSceneController extends ASceneController3D {
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
         this.addModelViewSpec(BoatModel, ATriangleMeshView);
         this.addModelViewSpec(RainModel, RainView);
+        this.addModelViewSpec(BuoyancyPointModel, ATriangleMeshView);
     }
 
     async initScene(): Promise<void> {

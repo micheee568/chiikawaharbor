@@ -8,10 +8,12 @@ import {BoatModel} from "./boat/BoatModel";
 import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL, WeatherControls} from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
 import {ChaseCamera} from "./boat/ChaseCamera";
+import {BuoyancyPointModel} from "./boat/BuoyancyPointModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
     boat!: BoatModel;
+    buoyancyMarkers: BuoyancyPointModel[] = [];
 
     stormLevel: number = 0;
     // BOATTT
@@ -62,6 +64,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
         appState.addCheckboxControl(BoatControls.SmoothCamera, true);
         appState.addSliderIfMissing(BoatControls.CameraLag, 0.35, 0.05, 1, 0.01);
         appState.addSliderIfMissing(BoatControls.WindStrength, 1, 0, 5, 0.1);
+        appState.addCheckboxControl(BoatControls.ShowBuoyancyPoints, false);
+        appState.addCheckboxControl(BoatControls.FloatingOn, true);
     }
 
     initWeatherControls(appState: AppState) {
@@ -122,6 +126,19 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
         for (const partMaterial of this.boat.materials()){ this.registerObjectMaterial(partMaterial); }
         this.chaseCamera = new ChaseCamera();
+
+        const markerMaterial = HarborObjectShaderModel.Instance.CreateMaterial(
+            undefined,
+            Color.FromString("#ffcc33"),
+            Color.FromString("#ffcc33")
+        );
+
+        for (let i = 0; i < 4; i++) {
+            const marker = BuoyancyPointModel.CreateMarker(markerMaterial);
+            marker.visible = false;
+            this.buoyancyMarkers.push(marker);
+            this.addNode(marker);
+        }
     }
 
     initWeather() {
@@ -136,6 +153,7 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.stormLevel = GetAppState().getState(SharedControls.StormLevel) ?? 0;
         this.updateWater(t);
         this.updateBoat(t);
+        this.updateBuoyancyMarkers(t);
         this.updateWeather(t);
         this.updateGameplay(t);
     }
@@ -182,5 +200,24 @@ export class StormHarborSceneModel extends ASceneModel3D {
         );
         // a press during a blend is ignored
         if (started !== undefined){ this.chaseCamera.beginTransition(); }
+    }
+
+    updateBuoyancyMarkers(t: number) {
+        const showMarkers =
+            GetAppState().getState(BoatControls.ShowBuoyancyPoints) ?? false;
+
+        const positions = this.boat.buoyancySampleWorldPositions();
+
+        for (let i = 0; i < this.buoyancyMarkers.length; i++) {
+            const marker = this.buoyancyMarkers[i];
+            marker.visible = showMarkers;
+
+            if (!showMarkers) continue;
+
+            const point = positions[i];
+            const waterHeight = this.waves.heightAt(point.x, point.y, t);
+
+            marker.prsa.position = V3(point.x, point.y, waterHeight);
+        }
     }
 }
