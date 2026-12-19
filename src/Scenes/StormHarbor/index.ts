@@ -15,6 +15,8 @@ const StormHarbor = {
             "Drivable boat that floats on the waves, bobbing and tilting with a damped spring, with a chase camera",
             "Rain streaks and bow spray that splash on the water",
             "Height fog that thickens as the storm strength increases",
+            "Ink outlines from the depth buffer, drawn before the fog so far lines fade into the mist",
+            "Lightning double flashes that light up the fog and the moon light, followed by thunder, with a rain sound that swells with the storm",
             "Wave probes and buoyancy markers to check the CPU waves against the drawn water"
         ]as string[],
         controls:[
@@ -26,7 +28,8 @@ const StormHarbor = {
             "Water sliders and color: water color, reflection distortion, toon amount, toon bands, foam amount",
             "Show Wave Probes: shows balls at the CPU wave height",
             "Boat controls: thrust, turn rate, smooth camera, camera lag, wind strength, float on/off, show buoyancy points",
-            "Weather controls: rain amount, fog on/off, fog density"
+            "Weather controls: rain amount, fog on/off, fog density, fog debug view, outlines on/off, outline width, lightning on/off",
+            "Press any key or click once to start the sound (browsers block sound until then)"
         ]as string[],
     },
 };

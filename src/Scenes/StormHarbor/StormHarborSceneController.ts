@@ -1,8 +1,8 @@
-import {AFullScreenPass, AMeshModel3D, ARenderPass, AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion} from "../../anigraph";
+import {AFullScreenPass, AMeshModel3D, ARenderPass, AShaderMaterial, ATriangleMeshView, GetAppState, Quaternion, V3} from "../../anigraph";
 import {ASceneController3D} from "../../anigraph/starter/Scene3D";
 import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
-import {FOG_DEBUG_VIEWS, OUTLINE_COLOR, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
+import {FOG_DEBUG_VIEWS, Palette, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
 import {CharacterModel} from "./characters/CharacterModel";
 import {CharacterPartModel} from "./characters/CharacterPartModel";
@@ -105,7 +105,7 @@ export class StormHarborSceneController extends ASceneController3D {
         this.fogMaterial.setUniform("fogDensity", fog.density);
         this.fogMaterial.setUniform("fogHeightFalloff", fog.heightFalloff);
         this.fogMaterial.setUniform("waterLevel", fog.waterLevel);
-        this.fogMaterial.setUniform("outlineColor", OUTLINE_COLOR);
+        this.fogMaterial.setUniform("outlineColor", V3(Palette.ink.r, Palette.ink.g, Palette.ink.b));
         this.fogMaterial.setUniform("outlineWidth", fog.outlineWidth);
         this.fogMaterial.setUniform("outlineStrength", fog.outlineStrength);
         this.fogMaterial.setUniform("flash", fog.flash);
