@@ -4,6 +4,8 @@ import {ARenderTarget} from "../../anigraph/rendering/target";
 import {StormHarborSceneModel} from "./StormHarborSceneModel";
 import {FOG_DEBUG_VIEWS, OUTLINE_COLOR, SKYBOX_ROTATION, WeatherControls} from "./StormHarborConstants";
 import {PropModel} from "./objects/PropModel";
+import {CharacterModel} from "./characters/CharacterModel";
+import {CharacterPartModel} from "./characters/CharacterPartModel";
 import {WaterModel} from "./water/WaterModel";
 import {BoatPartModel} from "./boat/BoatPartModel";
 import {BoatMode} from "./boat/BoatMode";
@@ -38,6 +40,8 @@ export class StormHarborSceneController extends ASceneController3D {
         super.initModelViewSpecs();
         this.addModelViewSpec(BoatPartModel, ATriangleMeshView);
         this.addModelViewSpec(PropModel, ATriangleMeshView);
+        this.addModelViewSpec(CharacterModel, ATriangleMeshView);
+        this.addModelViewSpec(CharacterPartModel, ATriangleMeshView);
         this.addModelViewSpec(WaterModel, ATriangleMeshView);
         this.addModelViewSpec(WaveProbeModel, ATriangleMeshView);
         this.addModelViewSpec(BoatModel, ATriangleMeshView);
