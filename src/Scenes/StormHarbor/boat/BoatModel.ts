@@ -64,6 +64,11 @@ export class BoatModel extends AMeshModel3D {
         boat.width = width;
         boat.setMaterial(material);
 
+        material.setUniform("specular", 0.01);
+        material.setUniform("specularExp", 12);
+        material.setUniform("diffuse", 0.2);
+        material.setUniform("ambient", 0.05);
+
         const shader = HarborObjectShaderModel.Instance;
 
         // materials
@@ -75,6 +80,23 @@ export class BoatModel extends AMeshModel3D {
         const redMaterial = shader.CreateMaterial(undefined, Color.FromString("#ff2020"), Color.FromString("#ff2020"));
         const greenMaterial = shader.CreateMaterial(undefined, Color.FromString("#20ff50"), Color.FromString("#20ff50"));
         const lanternMaterial = shader.CreateMaterial(undefined, Color.FromString("#fff4c2"), Color.FromString("#ffcc55"));
+
+        const boatMaterials = [
+            cabinMaterial,
+            woodMaterial,
+            deckMaterial,
+            stripeMaterial,
+            metalMaterial,
+            redMaterial,
+            greenMaterial,
+            lanternMaterial
+        ];
+
+        for (const mat of boatMaterials) {
+            mat.setUniform("diffuse", 0.5);
+            mat.setUniform("specular", 0.02);
+            mat.setUniform("ambient", 0.15);
+        }
 
         boat.partMaterials = [
             cabinMaterial,
