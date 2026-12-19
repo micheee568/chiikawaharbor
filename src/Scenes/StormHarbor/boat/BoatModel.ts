@@ -33,28 +33,168 @@ export class BoatModel extends AMeshModel3D {
     cabin!: BoatPartModel;
     mast!: BoatPartModel;
     lantern!: BoatPartModel;
+
+    hullStripe!: BoatPartModel;
+    rail!: BoatPartModel;
+    railPosts!: BoatPartModel;
+    deckPlanks!: BoatPartModel;
+    fittings!: BoatPartModel;
+    crates!: BoatPartModel;
+    barrel!: BoatPartModel;
+
+    portLight!: BoatPartModel;
+    starboardLight!: BoatPartModel;
+
+    motor!: BoatPartModel;
+    propeller!: BoatPartModel;
+    flag!: BoatPartModel;
+
     partMaterials: AShaderMaterial[] = [];
 
     static CreateBoat(material: AShaderMaterial): BoatModel {
-        const boat = new BoatModel(BoatGeometry.Hull(4, 1.6, 0.4, 0.6));
+        const length = 4;
+        const width = 1.6;
+        const freeboard = 0.6;
+
+        const boat = new BoatModel(
+            BoatGeometry.Hull(length, width, 0.4, freeboard)
+        );
+
+        boat.length = length;
+        boat.width = width;
         boat.setMaterial(material);
 
         const shader = HarborObjectShaderModel.Instance;
-        const cabinMaterial = shader.CreateMaterial(undefined, Color.FromString("#c9d8e6"));
-        const mastMaterial = shader.CreateMaterial(undefined, Color.FromString("#6b4f3a"));
-        // warm yellow glow so the lantern stays visible in the dark
-        const lanternMaterial = shader.CreateMaterial(undefined, Color.FromString("#fff4c2"), Color.FromString("#ffcc55"));
-        boat.partMaterials = [cabinMaterial, mastMaterial, lanternMaterial];
 
-        // cabin toward the stern, mast in the middle, lantern on top of the mast
-        boat.cabin = BoatPartModel.CreatePart(VertexArray3D.Box3D(V3(-1.5, -0.55, 0.6), V3(-0.3, 0.55, 1.3)), cabinMaterial);
-        boat.mast = BoatPartModel.CreatePart(VertexArray3D.Box3D(V3(0.05, -0.05, 0.6), V3(0.15, 0.05, 2.6)), mastMaterial);
-        boat.lantern = BoatPartModel.CreatePart(VertexArray3D.Sphere(0.15, 16, 12), lanternMaterial);
+        // materials
+        const cabinMaterial = shader.CreateMaterial(undefined, Color.FromString("#6e7d8f"));
+        const woodMaterial = shader.CreateMaterial(undefined, Color.FromString("#6b4f3a"));
+        const deckMaterial = shader.CreateMaterial(undefined, Color.FromString("#a17b50"));
+        const stripeMaterial = shader.CreateMaterial(undefined, Color.FromString("#d8a52b"));
+        const metalMaterial = shader.CreateMaterial(undefined, Color.FromString("#454b50"));
+        const redMaterial = shader.CreateMaterial(undefined, Color.FromString("#ff2020"), Color.FromString("#ff2020"));
+        const greenMaterial = shader.CreateMaterial(undefined, Color.FromString("#20ff50"), Color.FromString("#20ff50"));
+        const lanternMaterial = shader.CreateMaterial(undefined, Color.FromString("#fff4c2"), Color.FromString("#ffcc55"));
+
+        boat.partMaterials = [
+            cabinMaterial,
+            woodMaterial,
+            deckMaterial,
+            stripeMaterial,
+            metalMaterial,
+            redMaterial,
+            greenMaterial,
+            lanternMaterial
+        ];
+
+        // helper to create and attach a boat component
+        const addPart = (
+            geometry: VertexArray3D,
+            partMaterial: AShaderMaterial
+        ): BoatPartModel => {
+            const part = BoatPartModel.CreatePart(geometry, partMaterial);
+            boat.addChild(part);
+            return part;
+        };
+
+        // hull deets
+        boat.hullStripe = addPart(
+            BoatGeometry.HullStripe(length, width, freeboard, 0.18, 0.28),
+            stripeMaterial
+        );
+
+        boat.rail = addPart(
+            BoatGeometry.Rail(length, width, freeboard, 0.12, 0.06),
+            woodMaterial
+        );
+
+        boat.railPosts = addPart(
+            BoatGeometry.RailPosts(length, width, freeboard),
+            woodMaterial
+        );
+
+        boat.deckPlanks = addPart(
+            BoatGeometry.DeckPlanks(freeboard),
+            deckMaterial
+        );
+
+        boat.fittings = addPart(
+            BoatGeometry.Fittings(freeboard),
+            metalMaterial
+        );
+
+        // CARGO
+        boat.crates = addPart(
+            BoatGeometry.Crates(freeboard),
+            deckMaterial
+        );
+
+        boat.barrel = addPart(
+            BoatGeometry.Barrel(freeboard),
+            woodMaterial
+        );
+
+        // cabin
+        boat.cabin = addPart(
+            VertexArray3D.Box3D(
+                V3(-1.5, -0.55, 0.6),
+                V3(-0.3, 0.55, 1.3)
+            ),
+            cabinMaterial
+        );
+
+        // mast
+        boat.mast = addPart(
+            VertexArray3D.Box3D(
+                V3(0.05, -0.05, 0.6),
+                V3(0.15, 0.05, 2.6)
+            ),
+            woodMaterial
+        );
+
+        // lantern
+        boat.lantern = addPart(
+            VertexArray3D.Sphere(0.15, 16, 12),
+            lanternMaterial
+        );
         boat.lantern.prsa.position = V3(0.1, 0, 2.7);
 
-        boat.addChild(boat.cabin);
-        boat.addChild(boat.mast);
-        boat.addChild(boat.lantern);
+        // port light (left side, +Y)
+        boat.portLight = addPart(
+            VertexArray3D.Sphere(0.09, 12, 8),
+            redMaterial
+        );
+        boat.portLight.prsa.position = V3(0.9, 0.72, 0.85);
+
+        // starboard light (right side, -Y)
+        boat.starboardLight = addPart(
+            VertexArray3D.Sphere(0.09, 12, 8),
+            greenMaterial
+        );
+        boat.starboardLight.prsa.position = V3(0.9, -0.72, 0.85);
+
+        // stern motor
+        boat.motor = addPart(
+            BoatGeometry.MotorBody(),
+            metalMaterial
+        );
+        boat.motor.prsa.position = V3(-1.85, 0, 0.6);
+
+        // propeller is a child of the motor, so it follows its rotation
+        boat.propeller = BoatPartModel.CreatePart(
+            BoatGeometry.Propeller(),
+            metalMaterial
+        );
+        boat.propeller.prsa.position = V3(0, 0, -0.85);
+        boat.motor.addChild(boat.propeller);
+
+        // flag at the top of the mast
+        boat.flag = addPart(
+            BoatGeometry.Pennant(),
+            redMaterial
+        );
+        boat.flag.prsa.position = V3(0.15, 0, 2.55);
+
         return boat;
     }
 
@@ -74,6 +214,7 @@ export class BoatModel extends AMeshModel3D {
         this.stepSteering(dt, stormLevel);
         this.stepFloating(waves, t, dt, stormLevel);
         this.applyTransform();
+        this.updateBoatDetails(t, stormLevel);
     }
 
     stepSteering(dt: number, stormLevel: number) {
@@ -202,6 +343,36 @@ export class BoatModel extends AMeshModel3D {
 
         return localPoints.map(point =>
             this.transform.appliedToPoint(point)
+        );
+    }
+
+    updateBoatDetails(t: number, stormLevel: number) {
+        // Motor turns with the rudder
+        this.motor.prsa.rotation = Quaternion.RotationZ(
+            -this.rudder * 0.45
+        );
+
+        // propeller spins
+        this.propeller.prsa.rotation = Quaternion.RotationX(t * 8);
+
+        // flag follows the wind direction relative to the boat
+        const windAngle = Math.atan2(
+            WIND_DIRECTION.y,
+            WIND_DIRECTION.x
+        );
+
+        const relativeWindAngle = windAngle - this.heading;
+
+        // flutter becomes more noticeable during storms
+        const flutter = Math.sin(t * (5 + stormLevel * 8))
+            * (0.04 + stormLevel * 0.12);
+
+        this.flag.prsa.rotation = Quaternion.RotationZ(
+            relativeWindAngle + flutter
+        ).times(
+            Quaternion.RotationY(
+                Math.sin(t * 7) * (0.04 + stormLevel * 0.1)
+            )
         );
     }
 
