@@ -211,17 +211,11 @@ export class StormHarborSceneModel extends ASceneModel3D {
             this.buoyancyMarkers.push(marker);
             this.addNode(marker);
         }
-
-        //temp chiikawa on a block, separate from the boat
-        const crate = this.registerObjectMaterial(
-            HarborObjectShaderModel.Instance.CreateMaterial(undefined, Palette.caramel));
-        this.addNode(PropModel.CreateBox(V3(-1.8, -11.8, -3), V3(1.8, -8.2, 1.2), crate));
         this.chiikawa = CharacterModel.CreateCharacter(Chiikawa, color =>
             this.registerObjectMaterial(HarborObjectShaderModel.Instance.CreateCharacterMaterial(color)));
-        this.chiikawa.prsa.position = V3(0, -10, 1.2);
+        this.chiikawa.prsa.position = V3(-0.9, 0, 1.3);
         this.chiikawa.prsa.scale = CHIIKAWA_SCALE;
-        this.chiikawa.prsa.rotation = Quaternion.RotationZ(-Math.PI / 2);
-        this.addNode(this.chiikawa);
+        this.boat.addChild(this.chiikawa);
     }
 
     initWeather() {
