@@ -113,9 +113,9 @@ export class BoatModel extends AMeshModel3D {
     }
 
     stepFloating(waves: WaveSet, t: number, dt: number, stormLevel: number) {
-        const floatingOn = GetAppState().getState(BoatControls.FloatingOn) ?? true;
+        const floatOn = GetAppState().getState(BoatControls.FloatOn) ?? true;
 
-        if (!floatingOn) {
+        if (!floatOn) {
             this.height = WATER_LEVEL;
             this.heightVelocity = 0;
 
