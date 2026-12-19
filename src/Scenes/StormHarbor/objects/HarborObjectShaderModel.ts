@@ -33,4 +33,14 @@ export class HarborObjectShaderModel extends ABlinnPhongShaderModel {
         mat.setUniform("sceneToWorld", SKYBOX_ROTATION.getInverse().Mat4().asThreeJS());
         return mat;
     }
+
+    CreateCharacterMaterial(color: Color): AShaderMaterial {
+        const mat = this.CreateMaterial(undefined, color);
+        mat.setUniform("ambient", 0.45);
+        mat.setUniform("diffuse", 0.6);
+        mat.setUniform("specular", 0.12);
+        mat.setUniform("rimStrength", 0.6);
+        mat.setUniform("rimPower", 2.5);
+        return mat;
+    }
 }

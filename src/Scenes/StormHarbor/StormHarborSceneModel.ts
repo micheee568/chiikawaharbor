@@ -1,8 +1,10 @@
-import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
+import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, Quaternion, V3} from "../../anigraph";
 import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
-import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls, Palette} from "./StormHarborConstants";
+import {CAMERA_FAR, WATER_LEVEL, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, WaterControls, WeatherControls, Palette, CHIIKAWA_SCALE} from "./StormHarborConstants";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
+import {CharacterModel} from "./characters/CharacterModel";
+import {Chiikawa} from "./characters/CharacterSpecs";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {WaterShaderModel} from "./water/WaterShaderModel";
@@ -32,6 +34,8 @@ export class StormHarborSceneModel extends ASceneModel3D {
     reflectionCamera!: ACameraModel3D;
 
     rain!: RainModel;
+
+    chiikawa!: CharacterModel;
 
     lastWeatherTime?: number;
 
@@ -137,7 +141,17 @@ export class StormHarborSceneModel extends ASceneModel3D {
         }
     }
 
+    //temp chiikawa on block
     initBoat() {
+        const crate = this.registerObjectMaterial(
+            HarborObjectShaderModel.Instance.CreateMaterial(undefined, Palette.caramel));
+        this.addNode(PropModel.CreateBox(V3(-1.8, -11.8, -3), V3(1.8, -8.2, 1.2), crate));
+        this.chiikawa = CharacterModel.CreateCharacter(Chiikawa, color =>
+            this.registerObjectMaterial(HarborObjectShaderModel.Instance.CreateCharacterMaterial(color)));
+        this.chiikawa.prsa.position = V3(0, -10, 1.2);
+        this.chiikawa.prsa.scale = CHIIKAWA_SCALE;
+        this.chiikawa.prsa.rotation = Quaternion.RotationZ(-Math.PI / 2);
+        this.addNode(this.chiikawa);
     }
 
     initWeather() {

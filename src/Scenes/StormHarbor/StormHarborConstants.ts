@@ -10,6 +10,7 @@ export const HARBOR_HALF_SIZE = 60;
 export const CAMERA_NEAR = 0.1;
 export const CAMERA_FAR = 400;
 export const WIND_DIRECTION = V3(0.8, -0.6, 0);
+export const CHIIKAWA_SCALE = 2.5;
 export const SharedControls = {StormLevel: "StormLevel"};
 export const WaterControls = {ShowWaveProbes: "ShowWaveProbes", WaterColor: "WaterColor", ReflectionDistortion: "ReflectionDistortion", ToonAmount: "ToonAmount", ToonBands: "ToonBands", FoamAmount: "FoamAmount"};
 export const BoatControls = {};
