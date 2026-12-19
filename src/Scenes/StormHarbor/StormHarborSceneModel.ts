@@ -1,14 +1,29 @@
-import {AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3} from "../../anigraph";
-import {ASceneModel3D} from "../../anigraph/starter/Scene3D/ASceneModel3D";
+import {ACameraModel3D, AppState, APointLightModel3D, AShaderMaterial, AssetManager, Color, GetAppState, NodeTransform3D, V3, Vec3} from "../../anigraph";
+import {ASceneModel3D} from "../../anigraph/starter/Scene3D";
 import {HarborObjectShaderModel} from "./objects/HarborObjectShaderModel";
 import {PropModel} from "./objects/PropModel";
 import {WaveSet} from "./waves/WaveSet";
 import {WaterModel} from "./water/WaterModel";
 import {BoatModel} from "./boat/BoatModel";
-import {CAMERA_FAR, CAMERA_NEAR, HARBOR_HALF_SIZE, SharedControls, BoatCamera, BoatControls, WATER_LEVEL, WeatherControls} from "./StormHarborConstants";
+import {
+    BoatCamera,
+    BoatControls,
+    CAMERA_FAR,
+    CAMERA_NEAR,
+    FOG_DEBUG_VIEWS,
+    HARBOR_HALF_SIZE,
+    SharedControls,
+    WATER_LEVEL,
+    WaterControls,
+    WeatherControls
+} from "./StormHarborConstants";
 import {RainModel} from "./weather/RainModel";
+import {SprayModel} from "./weather/SprayModel";
 import {ChaseCamera} from "./boat/ChaseCamera";
 import {BuoyancyPointModel} from "./boat/BuoyancyPointModel";
+import {WaterShaderModel} from "./water/WaterShaderModel";
+import {reflectedCameraPose} from "./water/Reflection";
+import {WaveProbeModel} from "./water/WaveProbeModel";
 
 export class StormHarborSceneModel extends ASceneModel3D {
 
@@ -28,9 +43,21 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     water!: WaterModel;
 
+    waveProbes: WaveProbeModel[] = [];
+
+    reflectionCamera!: ACameraModel3D;
+
     rain!: RainModel;
 
+    spray!: SprayModel;
+
     lastWeatherTime?: number;
+
+    // follows stormLevel smoothly, so the fog thickens gradually
+    weatherStorm: number = 0;
+
+    // read by the controller's fog pass every frame
+    fogSettings = {color: V3(0.45, 0.52, 0.6), density: 0.004, heightFalloff: 8, waterLevel: WATER_LEVEL};
 
     chaseCamera!: ChaseCamera;
 
@@ -56,6 +83,9 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWaterControls(appState: AppState) {
+        appState.addColorControl(WaterControls.WaterColor, Color.FromString("#0d2a3a"));
+        appState.addSliderIfMissing(WaterControls.ReflectionDistortion, 0.05, 0, 0.2, 0.005);
+        appState.addCheckboxControl(WaterControls.ShowWaveProbes, false);
     }
 
     initBoatControls(appState: AppState) {
@@ -70,6 +100,9 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     initWeatherControls(appState: AppState) {
         appState.addSliderIfMissing(WeatherControls.RainAmount, 1, 0, 1, 0.01);
+        appState.setSelectionControl(WeatherControls.FogDebugView, FOG_DEBUG_VIEWS[0], FOG_DEBUG_VIEWS);
+        appState.addCheckboxControl(WeatherControls.FogOn, true);
+        appState.addSliderIfMissing(WeatherControls.FogDensityScale, 1, 0, 3, 0.01);
     }
 
     initGameplayControls(appState: AppState) {
@@ -79,7 +112,9 @@ export class StormHarborSceneModel extends ASceneModel3D {
         await super.PreloadAssets();
         await HarborObjectShaderModel.Load();
         await RainModel.LoadShaderModel();
+        await SprayModel.LoadShaderModel();
         await AssetManager.loadTexture("./images/gradientParticle.png", "rainDrop");
+        await WaterShaderModel.Load();
     }
 
     initCamera(): void {
@@ -108,10 +143,34 @@ export class StormHarborSceneModel extends ASceneModel3D {
     }
 
     initWater() {
-        this.waves = new WaveSet();
-        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, Color.FromString("#1b3a5c"));
-        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, material);
+        this.waves = WaveSet.Default();
+        this.water = WaterModel.CreateWater(HARBOR_HALF_SIZE, 200, WaterShaderModel.Instance.CreateMaterial());
         this.addNode(this.water);
+        this.initWaveProbes();
+        this.reflectionCamera = ACameraModel3D.CreatePerspectiveFOV(Math.PI / 3, 1, CAMERA_NEAR, CAMERA_FAR);
+        this.addNode(this.reflectionCamera);
+    }
+
+    //puts second camera under water, mirroring the main camera
+    updateReflectionCamera() {
+        this.reflectionCamera.camera.setProjection(this.camera.projection.clone());
+        this.reflectionCamera.setPose(reflectedCameraPose(this.camera.position, this.camera.forward, this.camera.up));
+        WaterShaderModel.Instance.setReflectionPV(this.water.material, this.reflectionCamera.camera.PV);
+    }
+
+    //5x5 grid of glowing balls, 4 apart, follow CPU wave height
+    initWaveProbes() {
+        const yellow = Color.FromString("#ffe000");
+        const material = HarborObjectShaderModel.Instance.CreateMaterial(undefined, yellow, yellow);
+        for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+                const probe = WaveProbeModel.CreateProbe(material);
+                probe.prsa.position = V3(4 * i, 4 * j, WATER_LEVEL);
+                probe.visible = false;
+                this.waveProbes.push(probe);
+                this.addNode(probe);
+            }
+        }
     }
 
     initBoat() {
@@ -144,6 +203,14 @@ export class StormHarborSceneModel extends ASceneModel3D {
     initWeather() {
         this.rain = RainModel.Create(AssetManager.getTexture("rainDrop"));
         this.addNode(this.rain);
+        this.spray = SprayModel.Create(AssetManager.getTexture("rainDrop"));
+        this.addNode(this.spray);
+        this.rain.onHitWater = (position) => {
+            // only a few hits splash, so the spray pool is not used up by rain alone
+            if (this.spray.random.rand() < 0.1) {
+                this.spray.emit(position, V3(0, 0, 0), Math.PI / 4, 2, 0.35, 0.05, 1.8);
+            }
+        };
     }
 
     initGameplay() {
@@ -160,6 +227,26 @@ export class StormHarborSceneModel extends ASceneModel3D {
 
     updateWater(t: number) {
         this.waves.amplitudeScale = 1 + 2 * this.stormLevel;
+        this.waves.applyToMaterial(this.water.material);
+        WaterShaderModel.Instance.setTime(this.water.material, t);
+        WaterShaderModel.Instance.setWaterColor(this.water.material,
+            GetAppState().getState(WaterControls.WaterColor) ?? Color.FromString("#0d2a3a"));
+        WaterShaderModel.Instance.setDistortion(this.water.material,
+            GetAppState().getState(WaterControls.ReflectionDistortion) ?? 0.05);
+        WaterShaderModel.Instance.setLighting(this.water.material, this.camera.position,
+            this.moonLight.transform.getPosition());
+        this.updateWaveProbes(t);
+    }
+
+    updateWaveProbes(t: number) {
+        const show = !!GetAppState().getState(WaterControls.ShowWaveProbes);
+        for (const probe of this.waveProbes) {
+            probe.visible = show;
+            if (show) {
+                const p = probe.prsa.position;
+                probe.prsa.position = V3(p.x, p.y, this.waves.heightAt(p.x, p.y, t));
+            }
+        }
     }
 
     updateBoat(t: number) {
@@ -179,6 +266,41 @@ export class StormHarborSceneModel extends ASceneModel3D {
         this.rain.cameraPosition = this.camera.position;
         this.rain.step(dt, this.waves, t, this.stormLevel);
         this.rain.timeUpdate(t);
+        this.spray.cameraRight = this.camera.right;
+        this.spray.cameraUp = this.camera.up;
+        this.updateFog(dt);
+        this.emitBowSpray();
+        this.spray.step(dt, this.waves, t);
+        this.spray.timeUpdate(t);
+    }
+
+    updateFog(dt: number) {
+        const tau = 2;
+        this.weatherStorm += (this.stormLevel - this.weatherStorm) * (1 - Math.exp(-dt / tau));
+        const w = this.weatherStorm;
+        const appState = GetAppState();
+        const on = appState.getState(WeatherControls.FogOn) ?? true;
+        const scale = appState.getState(WeatherControls.FogDensityScale) ?? 1;
+        this.fogSettings.density = on ? (0.004 + (0.05 - 0.004) * w) * scale : 0;
+        const calm = V3(0.45, 0.52, 0.6), storm = V3(0.2, 0.22, 0.25);
+        this.fogSettings.color = calm.plus(storm.minus(calm).times(w));
+    }
+
+    emitBowSpray() {
+        // todo: update when boat done
+        const boat = (this as any).boat;
+        if (typeof boat?.bowWorldPosition !== "function" || Math.abs(boat.speed) <= 2) {
+            return;
+        }
+        const speed = Math.abs(boat.speed);
+        const forward: Vec3 = boat.forwardDirection();
+        const port = V3(-forward.y, forward.x, 0);
+        const count = Math.round(speed * (0.5 + this.stormLevel));
+        const bow: Vec3 = boat.bowWorldPosition();
+        for (const side of [1, -1]) {
+            const base = port.times(side * (1 + 0.2 * speed)).plus(V3(0, 0, 1.5 + 0.15 * speed));
+            this.spray.emit(bow, base, Math.PI / 6, count, 0.8, 0.12, 1.5);
+        }
     }
 
     updateGameplay(t: number) {
