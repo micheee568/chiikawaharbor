@@ -7,7 +7,7 @@ const StormHarbor = {
     ComponentClass: undefined,
     Description: {
         title: "Chiikawa Storm Harbor",
-        summary: "Chiikawa boat simulation in storm harbor.",
+        summary: "Drive Chiikawa's boat through a harbor as a storm rolls in!",
         features:[
             "Chiikawa steers the boat on the cabin roof",
             "One multi-wave function shared by the GPU and CPU, so floating things sit on the drawn water",
@@ -22,7 +22,7 @@ const StormHarbor = {
         controls:[
             "W / Up and S / Down: throttle forward and reverse",
             "A / Left and D / Right: steer (the boat only turns while moving)",
-            "C: switch between the chase camera and the debug camera",
+            "C: switch between the chase camera and the first-person bow camera",
             "Drag to adjust the chase camera, scroll to zoom",
             "StormLevel slider: adjusts storm intensity",
             "Water sliders and color: water color, reflection distortion, toon amount, toon bands, foam amount",
