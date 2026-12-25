@@ -1,5 +1,7 @@
 # Chiikawa Storm Harbor
 
+**[▶ Watch the demo on YouTube](https://youtu.be/dJC21aXcQkc)**
+
 This is an interactive 3D simulation where Chiikawa rides on the cabin roof of a small boat that the user can drive around a harbor. W/S or the up/down arrows move the boat forward and backward, and A/D or the left/right arrows steer it. A camera follows behind the boat, and you can either drag the screen to orbit around, scroll to zoom, or press C to switch to a first-person bow camera. The water has layered waves that the boat steers on and reflects the sky/objects in the water (e.g., pillar, boat, etc.). The user can adjust the storm level (which makes the waves bigger, the water darker, and adds more foam, fog and wind), water color, reflection distortion (how much the reflection ripples), the strength and number of toon shading bands, the amount of foam. For the boat, the user can also change the thrust, turn rate, how much wind pushes it, how smoothly and with how much lag the camera follows. Finally, the weather controls can change the amount of rain and the fog's on/off switch and density. We also feature some debug settings (e.g., wave probes that are yellow markers where the code computes the wave height, so you can check that the boat really sits on the water that's drawn).
 
 
